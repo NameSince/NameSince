@@ -9,6 +9,9 @@ import { writeJson, shardKey } from './lib/json.mjs';
 import { writeSitemaps } from './lib/sitemap.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+// Cache busting: every /assets/*.css|js link gets ?v=<build time>, so a deploy never mixes new HTML with an old cached stylesheet.
+const ASSET_V = Date.now().toString(36);
+const bustAssets = (html) => html.replace(/(["'])(\/assets\/[\w./-]+\.(?:css|js))\1/g, (m, q, u) => `${q}${u}?v=${ASSET_V}${q}`);
 const root = path.resolve(here, '..');
 const t0 = Date.now();
 const argv = process.argv.slice(2);
@@ -91,7 +94,7 @@ async function main() {
         seen.add(rel);
         const dst = path.join(outDir, rel);
         fs.mkdirSync(path.dirname(dst), { recursive: true });
-        fs.writeFileSync(dst, p.html);
+        fs.writeFileSync(dst, bustAssets(p.html));
         if (p.sitemap !== false && p.url) sitemapUrls.push({ loc: p.url, lastmod: p.lastmod || model.dataDate });
       }
       perType[type] = pages.length;

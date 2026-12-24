@@ -369,7 +369,7 @@ ${head('Gain')}
 <p class="hm-fb">As recorded by SSA. <a class="btn hm-bv-go" href="/boys-vs-girls/">See every year</a></p>
 </div>
 <a class="hm-bv-chart" href="/boys-vs-girls/" aria-label="Chart of boys and girls born each year, ${F0} to ${L}. Open the full page.">
-<svg viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline class="g" points="${bvPts(bvF)}"/><polyline class="b" points="${bvPts(bvM)}"/></svg>
+<svg viewBox="0 0 600 160" width="100%" height="150" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline class="g" fill="none" stroke="#D25C8C" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${bvPts(bvF)}"/><polyline class="b" fill="none" stroke="#C36D14" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${bvPts(bvM)}"/></svg>
 <span class="hm-bv-ax"><span>${F0}</span><span>${L}</span></span>
 </a>
 </div>
