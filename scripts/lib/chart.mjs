@@ -6,12 +6,12 @@
 // <svg preserveAspectRatio="none"> (1 unit per year on x, 0..1000 on y) so path data is short relative
 // integers; vector-effect keeps strokes a fixed width.
 //
-// Palette (redesign v2, sun and moon): ink #1E1E1E lines, girls #D25C8C, boys #C8650A (same in both themes).
+// Palette (redesign v2, sun and moon): ink #1E1E1E lines, girls #D25C8C, boys #2F64C8 (same in both themes).
 // Theme-dependent colours (card halo, gridlines, axis text, area tints) are CSS custom properties from
 // style.css (--surface, --dash, --muted, --tint-pink, --tint-sun) with the colorful value as fallback, so the
 // chart still looks right on a page without the tokens. Validated against cream #FFF7E6 and white #FFFFFF:
 // girls line 3.5:1 / 3.7:1, boys line 3.7:1 / 3.9:1, ink 15.6:1 / 16.7:1, axis #5C544C 7.0:1 / 7.4:1.
-// One drawn series: ink line over a soft tint (pink for girls, light sun for boys), as in the mockup.
+// One drawn series: ink line over a soft tint (pink for girls, light blue for boys), as in the mockup.
 // Two series: coloured lines, labelled at their ends.
 // The browser layer (src/assets/chart.js) adds the tooltip and the Babies / Rank switch; it finds the
 // chart by svg.chart-svg[data-first] and the count layer by g.cnt.
@@ -21,13 +21,13 @@ const YRES = 1000;              // y resolution inside the nested svg
 const NOMINAL_H = 260;          // px, used only to convert label nudges to %
 export const COLORS = {
   ink: '#1E1E1E', cream: '#FFF7E6', grid: '#E6D9BE', axis: '#5C544C', peak: '#E84B3A',
-  girls: '#D25C8C', boys: '#C8650A', girlsTint: '#F7BFD6', boysTint: '#FBD39A',
+  girls: '#D25C8C', boys: '#2F64C8', girlsTint: '#F7BFD6', boysTint: '#C9D8F5',
 };
 // Theme-following values for inline style (var() is not allowed in presentation attributes).
 const V = {
   card: 'var(--surface,#FFF7E6)', grid: 'var(--dash,#E6D9BE)', axis: 'var(--muted,#5C544C)',
   girlsTint: 'fill:var(--tint-pink,#F7BFD6)',
-  boysTint: 'fill:#FBD39A;fill:color-mix(in srgb,var(--tint-sun,#F39A2B) 45%,var(--surface,#FFF7E6))',
+  boysTint: 'fill:#C9D8F5;fill:color-mix(in srgb,var(--tint-sky,#7DA3E8) 45%,var(--surface,#FFF7E6))',
 };
 const LINE = { girls: COLORS.girls, boys: COLORS.boys };
 const TINT = { girls: V.girlsTint, boys: V.boysTint };

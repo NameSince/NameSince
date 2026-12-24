@@ -140,7 +140,7 @@ export function render(model, h) {
 
     const facts = [
       [h.fmt(f), `girls born in ${year} (as recorded by SSA)`, 'var(--tint-pink, #F7BFD6)'],
-      [h.fmt(m), `boys born in ${year} (as recorded by SSA)`, 'var(--tint-sun, #F39A2B)'],
+      [h.fmt(m), `boys born in ${year} (as recorded by SSA)`, 'var(--tint-sky, #7DA3E8)'],
       [h.fmt(nF), 'different girls&rsquo; names', 'var(--surface, #FFF7E6)'],
       [h.fmt(nM), 'different boys&rsquo; names', 'var(--tint-yellow, #F6C945)'],
     ];

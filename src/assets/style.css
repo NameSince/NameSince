@@ -17,11 +17,11 @@
   --red-press: #8F2B17;    /* 7.9:1 on cream */
   --red-btn: #C4412A;      /* button fill, cream text 4.76:1 */
   --girls: #F7BFD6;        /* fills (pink, moon) */
-  --boys: #F39A2B;         /* fills (sun) */
+  --boys: #7DA3E8;         /* fills (sky blue) */
   --girls-line: #D25C8C;   /* chart strokes */
-  --boys-line: #E07B12;
+  --boys-line: #2F64C8;
   --girls-ink: #A3325F;    /* text in girls colour, 6.2:1 on cream */
-  --boys-ink: #9C4A00;     /* text in boys colour, 5.8:1 on cream */
+  --boys-ink: #1F4FA8;     /* text in boys colour, about 7:1 on cream */
   --night: #23356B;
   /* Theme tokens (shared contract, see BRIEF-THEME). Colorful values here, Normal below. */
   --bg: #7DA3E8;
@@ -248,7 +248,7 @@ a.chip { min-height: 44px; }
 a.chip:hover { background: var(--tint-yellow); color: var(--ink); }
 .chip .n { font-weight: 600; letter-spacing: 0; text-transform: none; }
 .chip.girls { background: var(--tint-pink); }
-.chip.boys { background: var(--tint-sun); }
+.chip.boys { background: var(--tint-sky); }
 .small { font: 500 13px/1.5 var(--sans); color: var(--text); }
 .small a, .lede a { color: var(--ink); font-weight: 700; }
 .body { font: 500 16px/1.55 var(--sans); color: var(--text); }
@@ -444,7 +444,7 @@ main > .note, main > p.note { color: var(--on-bg); }
 .card .stat, .stat.flat { background: var(--surface-2); box-shadow: var(--edge-2); border-radius: 18px; }
 .stat b, .stat .v { display: block; font-family: var(--serif); font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1; font-size: clamp(26px, 4.4vw, 36px); line-height: 1.05; font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .stat span, .stat .l { display: block; font-size: 14px; color: var(--muted); line-height: 1.3; margin-top: 4px; }
-.stat.girls { background: var(--tint-pink); } .stat.boys { background: var(--tint-sun); }
+.stat.girls { background: var(--tint-pink); } .stat.boys { background: var(--tint-sky); }
 .stat.girls span, .stat.boys span { color: var(--ink); }
 .tbl-wrap { overflow-x: auto; }
 .tbl { width: 100%; border-collapse: collapse; font-size: 15px; }

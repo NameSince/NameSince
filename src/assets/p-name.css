@@ -17,10 +17,10 @@ html[data-theme="normal"] .page-name { --nm-tip-lift: 0 4px 14px rgba(30, 30, 30
 .page-name .nm-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .page-name .nm-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
 .page-name .nm-dot-f { background: #D25C8C; }
-.page-name .nm-dot-m { background: #C8650A; }
+.page-name .nm-dot-m { background: #2F64C8; }
 .page-name .nm-chips .chip { gap: 2px; color: var(--nm-ink); }
 .page-name .nm-chip-f { background: var(--tint-pink, #F7BFD6); }
-.page-name .nm-chip-m { background: var(--tint-sun, #F39A2B); }
+.page-name .nm-chip-m { background: var(--tint-sky, #7DA3E8); }
 .page-name .nm-chip-both { background: var(--tint-mint, #7FC19A); }
 .page-name .nm-chip-rank { background: var(--nm-cream); }
 .page-name .nm-h1 { margin: 14px 0 0; }
@@ -39,7 +39,7 @@ html[data-theme="normal"] .page-name { --nm-tip-lift: 0 4px 14px rgba(30, 30, 30
 .page-name .nm-legend { display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; font: 700 14px Inter, system-ui, sans-serif; color: var(--nm-ink); }
 .page-name .nm-legend li::before { content: ""; display: inline-block; width: 18px; height: 4px; border-radius: 2px; margin-right: 7px; vertical-align: middle; }
 .page-name .nm-legend .girls::before { background: #D25C8C; }
-.page-name .nm-legend .boys::before { background: #C8650A; }
+.page-name .nm-legend .boys::before { background: #2F64C8; }
 .page-name .nm-seg button { min-height: 40px; }
 .page-name .nm-seg[hidden] { display: none; }
 .page-name .nm-chart { position: relative; margin: 18px 0 0; }

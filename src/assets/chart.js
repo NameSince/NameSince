@@ -9,7 +9,7 @@
   var NS = 'http://www.w3.org/2000/svg';
   // Ink and the line colours are fixed; card, axis and grid follow the theme tokens (colorful fallback).
   var INK = '#1E1E1E', CREAM = 'var(--surface,#FFF7E6)', AXIS = 'var(--muted,#5C544C)', GRID = 'var(--dash,#E6D9BE)';
-  var COL = { girls: '#D25C8C', boys: '#C8650A' };
+  var COL = { girls: '#D25C8C', boys: '#2F64C8' };
   (svg.getAttribute('data-keys') || '').split(' ').forEach(function (kv) {
     var p = kv.split(':'); if (p[1]) COL[p[0]] = p[1];
   });
