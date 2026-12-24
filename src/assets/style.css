@@ -581,7 +581,24 @@ html:not([data-theme="colorful"]) .big-search form:focus-within { box-shadow: 0 
 .ft-legal p { margin: 0 0 4px; font: 500 13.5px/1.55 var(--sans); color: var(--ink); }
 .ft-legal p:last-child { margin: 0; }
 .ft-legal .ft-through { font-weight: 700; }
-.ft-sign { margin: 16px 0 0; font: 500 13px var(--sans); color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ft-made { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--ink); }
+.ft-made strong { font-weight: 800; }
+.ft-contact { display: inline-flex; align-items: center; min-height: 44px; color: var(--red-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.ft-bottle { width: 22px; height: 30px; flex: none; overflow: visible; transform-origin: 50% 85%; }
+.ft-bottle .fb-body, .ft-bottle .fb-ring, .ft-bottle .fb-nip { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.ft-bottle .fb-nip { fill: var(--sun, #F39A2B); }
+.ft-bottle .fb-ring { fill: var(--tint-sky, #7DA3E8); }
+.ft-bottle .fb-air { fill: var(--tint-sky, #EAF0FB); }
+.ft-bottle .fb-milk { fill: #FFFFFF; }
+.ft-bottle .fb-tick { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; }
+@media (prefers-reduced-motion: no-preference) {
+  .ft-bottle { animation: fb-rock 3.2s ease-in-out infinite; }
+  .ft-bottle .fb-milk { animation: fb-slosh 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+  .ft-made:hover .ft-bottle { animation-duration: 1.2s; }
+}
+@keyframes fb-rock { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
+@keyframes fb-slosh { 0%, 100% { transform: translateY(0) skewY(6deg); } 50% { transform: translateY(2px) skewY(-6deg); } }
+.ft-sign { margin: 16px 0 0; font: 500 13px var(--sans); color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 
 /* ---------- Phone (PHONE_CSS) ---------- */
 @media (max-width: 899px) {

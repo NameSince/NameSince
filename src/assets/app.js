@@ -249,6 +249,12 @@
     });
   }
 
-  function init() { decorate(); headerSearch(); themeSwitch(); sideMenu(); consent(); }
+  function contactLinks() {
+    document.querySelectorAll('a.ft-contact[data-u]').forEach(function (a) {
+      function arm() { a.href = 'mai' + 'lto:' + a.getAttribute('data-u') + '@' + a.getAttribute('data-d') + '?subject=' + encodeURIComponent('Hello from NameSince'); }
+      a.addEventListener('pointerdown', arm); a.addEventListener('focus', arm); a.addEventListener('click', arm);
+    });
+  }
+  function init() { contactLinks(); decorate(); headerSearch(); themeSwitch(); sideMenu(); consent(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

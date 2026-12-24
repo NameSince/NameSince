@@ -47,6 +47,7 @@ ${card('Cookies', `<p class="body">Google Analytics sets these first-party cooki
 <h2 class="ser ab-h ab-hs">Who runs this site</h2>
 <p class="body">Independent site. Not affiliated with the Social Security Administration. Data: SSA baby names from Social Security card applications. See <a href="/about/">about the data</a>.</p>
 <p class="body">If this policy changes, the date at the top of this page changes too.</p>
+<p class="body" id="contact">Questions? <a class="ft-contact" href="/privacy/#contact" data-u="artivicolab" data-d="gmail.com">Contact us</a>. NameSince is made by Artivico Lab.</p>
 </div>
 </div>
 </div></section>`;
