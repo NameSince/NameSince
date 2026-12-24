@@ -1,0 +1,153 @@
+/* Name pages (/name/<slug>/), redesign v2. Relies on the shared classes in style.css
+   (.sec .card .chip .pill .seg .row .name .ser .lede .small); everything here is scoped to .page-name. */
+.page-name { --nm-ink: var(--ink, #1E1E1E); --nm-cream: var(--surface, var(--cream, #FFF7E6)); --nm-muted: var(--muted, #5C544C); --nm-dash: var(--dash, #EADFC8); --nm-tip-lift: 3px 3px 0 2.5px var(--nm-ink); }
+html[data-theme="normal"] .page-name { --nm-tip-lift: 0 4px 14px rgba(30, 30, 30, .12); }
+.page-name .nm-bg-cream { background: var(--nm-cream); }
+.page-name .nm-bg-pink { background: var(--tint-pink, #F7BFD6); }
+.page-name .nm-bg-yellow { background: var(--tint-yellow, #F6C945); }
+.page-name .nm-bg-mint { background: var(--tint-mint, #7FC19A); }
+.page-name .nm-k { margin: 0; font: 700 12px/1.3 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--nm-muted); }
+.page-name .nm-muted { color: var(--nm-muted); }
+.page-name .nm-sec-tight { padding-top: 24px; }
+
+/* ---------- hero ---------- */
+.page-name .nm-hero { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px; align-items: end; padding-top: 36px; }
+.page-name .nm-spark { position: absolute; fill: var(--pink, #F7BFD6); pointer-events: none; display: var(--deco, block); }
+.page-name .nm-spark.sp1 { width: 34px; height: 34px; top: 70px; right: 46%; }
+.page-name .nm-spark.sp2 { width: 24px; height: 24px; top: 20px; right: 4%; }
+.page-name .nm-crumbs { font: 600 13px Inter, system-ui, sans-serif; color: var(--on-bg, var(--nm-ink)); margin: 0 0 12px; }
+.page-name .nm-crumbs a { color: var(--on-bg, var(--nm-ink)); font-weight: 700; }
+.page-name .nm-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.page-name .nm-chips .chip { gap: 2px; color: var(--nm-ink); }
+.page-name .nm-chip-f { background: var(--tint-pink, #F7BFD6); }
+.page-name .nm-chip-m { background: var(--tint-sun, #F39A2B); }
+.page-name .nm-chip-both { background: var(--tint-mint, #7FC19A); }
+.page-name .nm-chip-rank { background: var(--nm-cream); }
+.page-name .nm-h1 { margin: 14px 0 0; }
+.page-name .nm-big { display: block; font-size: min(168px, calc(min(54vw, 760px) / (var(--nl) * .6))); line-height: .9; font-weight: 900; letter-spacing: -.04em; color: var(--display, #FFF7E6); text-shadow: var(--nm-big-shadow, 6px 6px 0 var(--nm-ink)); overflow-wrap: anywhere; padding-bottom: 6px; }
+.page-name .nm-sub { display: inline-block; margin-top: 10px; font: 700 13px Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--on-bg, var(--nm-ink)); }
+.page-name .nm-hero .lede a { color: var(--on-bg, var(--nm-ink)); font-weight: 700; }
+.page-name .nm-total { background: var(--tint-yellow, #F6C945); padding: 22px 26px; transform: rotate(1.5deg); }
+.page-name .nm-total .nm-k { color: #6B5300; }
+.page-name .nm-total-n { font-size: clamp(44px, 5vw, 64px); font-weight: 900; line-height: 1; margin-top: 4px; letter-spacing: -.02em; }
+.page-name .nm-total .small { margin: 8px 0 14px; }
+
+/* ---------- chart ---------- */
+.page-name .nm-chart-card { padding: 30px 36px; }
+.page-name .nm-chart-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+.page-name .nm-chart-head .nm-k { flex: 1 1 auto; }
+.page-name .nm-legend { display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; font: 700 14px Inter, system-ui, sans-serif; color: var(--nm-ink); }
+.page-name .nm-legend li::before { content: ""; display: inline-block; width: 18px; height: 4px; border-radius: 2px; margin-right: 7px; vertical-align: middle; }
+.page-name .nm-legend .girls::before { background: #D25C8C; }
+.page-name .nm-legend .boys::before { background: #C8650A; }
+.page-name .nm-seg button { min-height: 40px; }
+.page-name .nm-seg[hidden] { display: none; }
+.page-name .nm-chart { position: relative; margin: 18px 0 0; }
+.page-name .nm-chart svg:focus-visible { outline: 3px solid var(--nm-ink); outline-offset: 6px; border-radius: 6px; }
+.page-name .nm-chart figcaption { margin-top: 12px; color: var(--nm-muted); }
+.page-name .chart-tip strong { font-weight: 700; }
+.page-name .nm-table { margin-top: 16px; border-top: 2px dashed var(--nm-dash); padding-top: 12px; }
+.page-name .nm-table summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font: 700 15px Inter, system-ui, sans-serif; color: var(--nm-ink); }
+.page-name .nm-table .tbl { width: 100%; max-width: 560px; border-collapse: collapse; font: 500 15px Inter, system-ui, sans-serif; color: var(--nm-ink); }
+.page-name .nm-table th, .page-name .nm-table td { text-align: right; padding: 8px 10px; border-bottom: 2px dashed var(--nm-dash); font-variant-numeric: tabular-nums; }
+.page-name .nm-table th:first-child, .page-name .nm-table td:first-child { text-align: left; }
+.page-name .nm-table th { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--nm-muted); border-bottom: 3px solid var(--nm-ink); }
+
+/* ---------- rank tiles ---------- */
+.page-name .nm-ranks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.page-name .nm-rank { display: flex; flex-direction: column; gap: 6px; padding: 20px 22px; text-decoration: none; color: var(--nm-ink); transition: transform .15s; }
+.page-name .nm-rank:hover { transform: translateY(-3px); color: var(--nm-ink); }
+.page-name .nm-rank .nm-k { color: var(--nm-ink); }
+.page-name .nm-rank-n { font-size: 40px; font-weight: 900; line-height: 1; }
+.page-name .nm-rank-n.nm-none { font-size: 26px; line-height: 1.2; }
+.page-name .nm-note { margin: 12px 6px 0; }
+
+/* ---------- birthday ---------- */
+.page-name .nm-bday { padding: 26px 30px; }
+.page-name .nm-bday h2 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 32px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; color: var(--nm-ink); }
+.page-name .nm-bday .bday-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; font: 500 15px/1.45 Inter, system-ui, sans-serif; }
+.page-name .nm-bday .bday-list strong { display: block; font-size: 32px; font-weight: 900; line-height: 1.1; }
+.page-name .nm-bday .bday-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.page-name .nm-bday .bday-item { background: var(--surface-2, #fff); border-radius: 20px; box-shadow: var(--outline-thin, 0 0 0 2.5px var(--nm-ink)); padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; font: 500 15px/1.45 Inter, system-ui, sans-serif; color: var(--nm-ink); }
+.page-name .nm-bday .bday-item:nth-child(4n+1) { background: var(--tint-pink, #F7BFD6); }
+.page-name .nm-bday .bday-item:nth-child(4n+2) { background: var(--tint-yellow, #F6C945); }
+.page-name .nm-bday .bday-item:nth-child(4n+3) { background: var(--tint-mint, #7FC19A); }
+.page-name .nm-bday .bday-item h3 { margin: 0; font: 700 12px Inter, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.page-name .nm-bday .bday-item p { margin: 0; }
+.page-name .nm-bday .bday-item b { font-family: Fraunces, Georgia, serif; font-size: 30px; font-weight: 900; display: block; line-height: 1.1; }
+.page-name .nm-bday .bday-item .share-btn { margin-top: auto; align-self: flex-start; }
+.page-name .nm-bday .note { margin: 14px 0 0; font: 500 13px/1.5 Inter, system-ui, sans-serif; color: var(--nm-muted); }
+
+/* ---------- share buttons as pills ---------- */
+.page-name .share-btn.pill { min-height: 44px; gap: 6px; background: var(--nm-cream); color: var(--nm-ink); border: 0; }
+.page-name .share-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.page-name .bday-item .share-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--nm-cream); box-shadow: var(--outline-thin, 0 0 0 2.5px var(--nm-ink)); font: 700 14px Inter, system-ui, sans-serif; color: var(--nm-ink); cursor: pointer; }
+
+/* ---------- spellings + states ---------- */
+.page-name .nm-pair { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px; align-items: start; }
+.page-name .nm-pair.nm-one { grid-template-columns: minmax(0, 1fr); }
+.page-name .nm-card-h { margin: 0; font: 700 16px Inter, system-ui, sans-serif; color: var(--nm-ink); }
+.page-name .nm-card-h3 { margin: 16px 0 0; font: 700 12px Inter, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--nm-ink); }
+.page-name .nm-spell { padding: 22px 26px 14px; }
+.page-name .nm-spell .small { margin: 4px 0 8px; }
+.page-name .nm-rows .row { justify-content: space-between; }
+.page-name .nm-rows .row:hover .name, .page-name .nm-rows .row:hover .nm-st { text-decoration: underline; }
+.page-name .nm-n { font: 700 15px Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.page-name .nm-states { padding: 22px 26px; background: var(--tint-mint, #7FC19A); }
+.page-name .nm-k-mint { color: #1E4D33; }
+.page-name .nm-states-big { font-size: 30px; font-weight: 900; line-height: 1.1; margin-top: 6px; }
+.page-name .nm-states .small { margin: 8px 0 0; }
+.page-name .nm-states .row { min-height: 48px; border-top-color: rgba(30, 30, 30, .25); }
+.page-name .nm-st { font: 700 16px Inter, system-ui, sans-serif; }
+.page-name .nm-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.page-name .nm-btns .pill { min-height: 44px; }
+
+.page-name .nm-rows.nm-cols { columns: 2; column-gap: 32px; }
+.page-name .nm-rows.nm-cols .row { break-inside: avoid; }
+.page-name .nm-spell .name { font-size: 30px; }
+
+/* ---------- peak-year names ---------- */
+.page-name .nm-peaks { padding: 22px 26px; }
+.page-name .nm-pills { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.page-name .nm-pills .pill { min-height: 44px; gap: 8px; font-size: 18px; }
+.page-name .nm-pills .pill .ser { font-weight: 700; }
+.page-name .nm-pills small { font: 700 12px Inter, system-ui, sans-serif; color: var(--nm-muted); }
+.page-name .nm-peaks .small { margin: 14px 0 0; }
+.page-name .nm-peaks .small a, .page-name .nm-facts a { color: var(--nm-ink); font-weight: 700; }
+.page-name .nm-facts { margin: 0 0 10px; padding-left: 18px; }
+
+/* ---------- phone ---------- */
+@media (max-width: 899px) {
+  .page-name .nm-hero { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 20px; }
+  .page-name .nm-big { font-size: min(88px, calc((100vw - 48px) / (var(--nl) * .6))); text-shadow: var(--nm-big-shadow-sm, 4px 4px 0 var(--nm-ink)); }
+  .page-name .nm-spark.sp1 { top: 40px; right: 14px; width: 22px; height: 22px; }
+  .page-name .nm-spark.sp2 { display: none; }
+  .page-name .nm-total { transform: rotate(1deg); margin: 0 4px; }
+  .page-name .nm-chart-card { padding: 22px 18px; }
+  .page-name .nm-chart-head .nm-k { flex-basis: 100%; }
+  .page-name .nm-seg button { min-height: 44px; }
+  .page-name .nm-ranks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .page-name .nm-rank { padding: 16px 18px; }
+  .page-name .nm-rank-n { font-size: 34px; }
+  .page-name .nm-rank-n.nm-none { font-size: 20px; }
+  .page-name .nm-bday { padding: 22px 20px; }
+  .page-name .nm-bday h2 { font-size: 26px; }
+  .page-name .nm-bday .bday-list, .page-name .nm-bday .bday-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page-name .nm-pair { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .page-name .nm-rows.nm-cols { columns: 1; }
+  .page-name .nm-spell .name { font-size: 26px; }
+  .page-name .nm-spell, .page-name .nm-states, .page-name .nm-peaks { padding: 20px 20px 14px; }
+  .page-name .nm-sec-tight { padding-top: 16px; }
+}
+/* ---------- normal theme: no tilt, no hard shadow on the big name, flat tiles ---------- */
+html[data-theme="normal"] .page-name { --nm-big-shadow: none; --nm-big-shadow-sm: none; }
+html[data-theme="normal"] .page-name .nm-total { transform: none; }
+html[data-theme="normal"] .page-name .nm-table th { border-bottom-width: 2px; }
+
+@media (max-width: 420px) {
+  .page-name .nm-bday .bday-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-name .nm-rank { transition: none; }
+  .page-name .nm-rank:hover { transform: none; }
+}

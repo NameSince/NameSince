@@ -1,0 +1,83 @@
+name: build
+# SSA blocks scripts (HTTP 403), so the data comes from a browser download once a year:
+# put names.zip + namesbystate.zip in data/raw/YYYY/, commit, push. That push starts this build.
+# Never route around the 403 (no proxies, no fake browser headers).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/raw/**"
+      - "data/filter.txt"
+      - "scripts/**"
+      - "src/**"
+      - ".github/workflows/build.yml"
+  workflow_dispatch: {}
+  schedule:
+    - cron: "17 6 1 * *"   # monthly: re-deploy only (no data change, no IndexNow ping)
+    - cron: "17 6 2 1 *"   # Jan 2: /turning/{age}/ pages use the build year, so rebuild in the new year
+permissions:
+  contents: read
+concurrency:
+  group: deploy-namesince
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # full history so we can tell whether this push changed data/raw/
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      # Builds dist/. Exits 1 on any failed safety check (blueprint section 7), so the last good site stays up.
+      # No --allow-missing-states here: a missing namesbystate.zip must fail in CI.
+      - name: Build site
+        run: node scripts/build.mjs
+        env: { INDEXNOW_KEY: "${{ secrets.INDEXNOW_KEY }}" }
+
+      - name: Refuse to deploy test data
+        run: |
+          if grep -rqF "(TEST)" dist/ || grep -rqF "TEST DATA" dist/ || grep -qiE '"(fixture|test)"[[:space:]]*:[[:space:]]*true' dist/build-meta.json 2>/dev/null; then
+            echo "::error::dist/ contains TEST data markers. Not deploying."; exit 1
+          fi
+
+      - name: File budget (Cloudflare Pages free plan allows 20,000)
+        run: |
+          n=$(find dist -type f | wc -l | tr -d ' ')
+          echo "dist/ has $n files"
+          if [ "$n" -ge 19500 ]; then echo "::error::dist/ has $n files (limit 19,500). Not deploying."; exit 1; fi
+          if [ "$n" -lt 100 ]; then echo "::error::dist/ has only $n files. Something went wrong. Not deploying."; exit 1; fi
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CF_API_TOKEN }}
+          accountId: ${{ secrets.CF_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=namesince --branch=main
+
+      # Ping IndexNow only when a push actually changed data/raw/ (new SSA data).
+      # Code-only pushes, manual runs and scheduled re-deploys do not ping.
+      - name: Did this push change data/raw/?
+        id: data
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          changed=false
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            # first push / force push: cannot diff the range, check the last commit instead
+            if git diff --name-only "$AFTER~1" "$AFTER" -- data/raw 2>/dev/null | grep -q . ; then changed=true; fi
+            if ! git rev-parse -q --verify "$AFTER~1" >/dev/null; then changed=true; fi
+          elif git diff --name-only "$BEFORE" "$AFTER" -- data/raw | grep -q . ; then
+            changed=true
+          fi
+          echo "data/raw changed: $changed"
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+      - name: Ping IndexNow
+        if: github.event_name == 'push' && steps.data.outputs.changed == 'true'
+        run: node scripts/indexnow.mjs   # never fails the job; the site is already live
+        env: { INDEXNOW_KEY: "${{ secrets.INDEXNOW_KEY }}" }

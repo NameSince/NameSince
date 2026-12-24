@@ -1,0 +1,105 @@
+/* State and territory pages (/state/, /state/<slug>/, /territory/...). Relies on the shared classes in style.css. */
+.pg-state main{position:relative}
+.st-spark{position:absolute;pointer-events:none;fill:var(--pink,#F7BFD6);z-index:0;display:var(--deco,block)}
+.st-spark.sp1{top:110px;right:46%;width:34px;height:34px}
+.st-spark.sp2{top:520px;right:60px;width:26px;height:26px}
+.st-spark.sp3{top:1180px;left:20px;width:22px;height:22px}
+.pg-state .sec{position:relative;z-index:1}
+
+/* hero */
+.st-hero{padding-top:44px}
+.st-eyebrow{background:var(--tint-yellow,#F6C945);min-height:34px;padding:0 14px;box-shadow:var(--outline-thin,0 0 0 2.5px #1E1E1E);color:var(--text,#1E1E1E)}
+.st-eyebrow a{color:var(--text,#1E1E1E);text-decoration:underline;text-underline-offset:2px}
+.st-hero .h1{margin-top:16px;font-size:clamp(48px,6.4vw,92px);overflow-wrap:break-word}
+.st-pk{color:#F7BFD6}
+html[data-theme="normal"] .st-pk{color:var(--girls-ink,#A3325F)}
+.st-yl{color:var(--display-accent,#F6C945)}
+.st-pick{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.st-pick .sel{min-height:48px;cursor:pointer}
+.st-pick .share-btn{gap:6px}
+.st-pick .share-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.st-out{margin:12px 0 0;max-width:720px;font-weight:600}
+.st-mt{margin:10px 0 0;max-width:720px}
+
+/* cards and lists */
+.st-card{padding:22px 26px 14px}
+.st-lh{display:flex;align-items:center;gap:12px;font:700 16px Inter,sans-serif}
+.st-rows{margin-top:8px}
+.st-rows .row:first-child{border-top:0}
+.pg-state .rk{color:var(--rk-c,#6B6259)}
+.st-nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.st-bar{width:150px;flex:none}
+.st-bar .st-g{background:var(--girls,#F7BFD6)}
+.st-bar .st-b{background:var(--boys,#F39A2B)}
+.st-ct{font:700 15px Inter,sans-serif;text-align:right;min-width:56px}
+.st-ink2{color:#4F4842;margin:12px 0 0}
+.st-note{margin:16px 6px 0;color:var(--on-bg,#1E1E1E)}
+.st-start{align-items:start}
+.st-pair{margin-top:18px}
+.st-more{margin:8px 0 6px}
+.st-more summary{list-style:none;min-height:44px}
+.st-more summary::-webkit-details-marker{display:none}
+.st-more[open] summary{margin-bottom:6px}
+.st-more .st-rows .row:first-child{border-top:2px dashed var(--dash,#EADFC8)}
+.st-rn{font-size:22px;font-weight:700;flex:1;min-width:0}
+.st-ry{font:700 14px Inter,sans-serif;white-space:nowrap}
+
+/* yellow and pink fact cards */
+.st-yel{background:var(--tint-yellow,#F6C945);padding:22px 26px}
+.st-kick{font:700 12px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#5A4500}
+.st-mutk{color:var(--muted,#5C544C)}
+.st-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.st-pills .pill{min-height:44px;gap:6px}
+.st-x{color:#5A4500;margin-left:2px}
+.st-yel .st-ink2{color:var(--text,#1E1E1E)}
+.st-dot{width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 2px var(--text,#1E1E1E);flex:none;display:inline-block}
+.st-dot.st-g{background:var(--girls,#F7BFD6)}
+.st-dot.st-b{background:var(--boys,#F39A2B)}
+.st-fact{padding:22px 26px}
+.st-big{font-size:40px;font-weight:900;line-height:1;letter-spacing:-.02em}
+.st-pinkc{background:var(--tint-pink,#F7BFD6);padding:22px 26px}
+.st-pinkc .body{margin:8px 0 0}
+.st-big2{font-size:52px;font-weight:900;line-height:1;letter-spacing:-.02em}
+.st-side{padding:22px 26px}
+.st-col{display:flex;flex-direction:column;gap:24px}
+.st-h2c{margin:6px 0 0;font-size:34px;font-weight:900;line-height:1.05;letter-spacing:-.02em}
+.st-form{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.st-form .sel:first-of-type{flex:1 1 200px}
+
+/* A to Z rows */
+.st-az{gap:10px}
+.st-azs{font-size:20px;font-weight:700;width:190px;flex:none}
+.st-azn{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.st-azn .ser{font-size:22px;font-weight:700;overflow-wrap:anywhere}
+.st-arr{font:700 14px Inter,sans-serif;color:var(--rk-c,#6B6259)}
+.st-az:hover .st-azs{text-decoration:underline}
+
+/* territory tiles */
+.st-ttile{gap:14px;min-height:200px}
+.st-pinkbg{background:var(--tint-pink,#F7BFD6)}
+.st-sunbg{background:var(--tint-yellow,#F6C945)}
+.st-ttile .st-kick{color:var(--text,#1E1E1E)}
+.st-tn{display:flex;flex-direction:column;gap:8px}
+.st-tn>span{display:flex;align-items:center;gap:10px}
+.st-tn .ser{font-size:38px;font-weight:900;line-height:1;letter-spacing:-.02em}
+
+@media (max-width:899px){
+  .st-hero{padding-top:28px}
+  .st-hero .h1{font-size:clamp(36px,11vw,54px) !important}
+  .st-spark.sp1{top:90px;right:14px;width:22px;height:22px}
+  .st-spark.sp2{top:700px;right:12px;width:18px;height:18px}
+  .st-spark.sp3{top:1500px;left:14px;width:20px;height:20px}
+  .st-card{padding:18px 18px 10px}
+  .st-yel,.st-fact,.st-pinkc,.st-side{padding:18px}
+  .st-azs{width:110px;font-size:17px}
+  .st-azn .ser{font-size:18px}
+  .st-big{font-size:32px}
+  .st-big2{font-size:40px}
+  .st-h2c{font-size:28px}
+  .st-col{gap:14px}
+  .st-pick .sel{flex:1 1 140px}
+  .st-form .sel,.st-form .btn{flex:1 1 100%;justify-content:center}
+  .st-tn .ser{font-size:30px}
+}
+.st-eyebrow{white-space:normal;max-width:100%;height:auto;line-height:1.35;padding-top:6px;padding-bottom:6px}
+.st-hero .st-ink2{color:var(--on-bg,#1E1E1E)}

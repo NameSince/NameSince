@@ -1,0 +1,32 @@
+/* Shared page bits for year, state, rising, rare, quiz, turning, about, 404. Uses tokens from style.css. */
+.runs { list-style: none; margin: 0; padding: 0; columns: 2 12em; column-gap: 28px; }
+.runs li { break-inside: avoid; display: flex; justify-content: space-between; gap: 10px; padding: 8px 2px; border-top: 2px dashed var(--dash); }
+.runs li a { font-weight: 700; color: var(--text); text-decoration: none; }
+.runs li a:hover { text-decoration: underline; }
+.runs .note { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.year-nav { justify-content: space-between; margin: 24px 0; }
+.year-lookup, .search-form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 10px 0; }
+.year-lookup label, .search-form label { flex-basis: 100%; font-weight: 700; }
+.year-lookup input, .search-form input { flex: 1 1 14em; min-width: 0; min-height: 52px; padding: 0 20px; font: 700 19px var(--serif); color: var(--ink); background: var(--surface-2); border: 0; box-shadow: var(--edge-field); border-radius: 999px; outline: none; }
+.year-lookup input:focus-visible, .search-form input:focus-visible { box-shadow: var(--edge-field), 0 0 0 6px var(--yellow); border-radius: 999px; outline: 0; }
+.year-lookup-out { font-size: 18px; line-height: 1.45; min-height: 1.45em; }
+.quiz-stage { min-height: 220px; }
+.quiz-name { font-family: var(--serif); font-size: clamp(40px, 7vw, 64px); font-weight: 900; margin: .1em 0 .2em; }
+.quiz-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 440px; }
+.quiz-choices .btn { background: var(--surface); color: var(--ink); }
+.quiz-choices .btn:hover:not(:disabled) { background: var(--tint-yellow); color: var(--ink); }
+.quiz-choices .btn:disabled { cursor: default; opacity: .6; }
+.quiz-choices .btn.quiz-right { opacity: 1; background: var(--tint-mint); color: var(--ink); }
+html:not([data-theme="colorful"]) .quiz-choices .btn.quiz-right { box-shadow: 0 0 0 2px #2F6B45; }
+html:not([data-theme="colorful"]) .quiz-choices .btn.quiz-wrong { box-shadow: 0 0 0 2px var(--red-ink); }
+.quiz-choices .btn.quiz-wrong { opacity: 1; background: var(--tint-pink); color: var(--ink); }
+.quiz-feedback { font-size: 17px; line-height: 1.5; }
+.turning-year { background: var(--tint-yellow); color: var(--ink); padding: 12px 16px; border-radius: 18px; box-shadow: var(--edge-2); }
+/* 404 */
+.nf .h1 { position: relative; }
+.nf-moon { width: .9em; height: .9em; vertical-align: -.05em; margin-left: .12em; }
+.nf-card { margin-top: 26px; max-width: 720px; }
+.nf-form { display: flex; gap: 12px; flex-wrap: wrap; }
+.nf-form .fld { flex: 1 1 260px; }
+.nf-top { margin: 14px 0 0; }
+.nf-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }

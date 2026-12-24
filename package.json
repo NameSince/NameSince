@@ -1,0 +1,12 @@
+{
+  "name": "namesince",
+  "private": true,
+  "type": "module",
+  "description": "NameSince.com: every US baby name since 1880. Static site from SSA baby names data.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:local": "node scripts/build.mjs --allow-missing-states",
+    "serve": "node scripts/serve.mjs"
+  }
+}
