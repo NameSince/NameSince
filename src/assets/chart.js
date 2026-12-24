@@ -107,7 +107,7 @@
     });
     g.appendChild(inner);
     g.appendChild(labels);
-    svg.insertBefore(g, line);
+    svg.insertBefore(g, mark || line);
     return g;
   }
   function setView(v) {
@@ -176,6 +176,50 @@
   function fromEvent(e) {
     var rect = svg.getBoundingClientRect();
     return Math.round((e.clientX - rect.left) / rect.width * (n - 1));
+  }
+
+  // ---------- year slider: a fixed marker on the chart plus a readout sentence ----------
+  var yr = document.getElementById('nm-yr-in');
+  var box = document.getElementById('nm-yr');
+  if (yr && box) {
+    var mark = el('line', { y1: T + '%', y2: B + '%', 'class': 'year-mark', 'stroke-width': '2.5' });
+    mark.style.stroke = 'var(--red-ink,#B8391F)';
+    mark.style.pointerEvents = 'none';
+    svg.insertBefore(mark, line);
+    var out = document.getElementById('nm-yr-out'), txt = document.getElementById('nm-yr-txt'), live = document.getElementById('nm-yr-live');
+    var nm = box.getAttribute('data-name') || '', ranks = (box.getAttribute('data-ranks') || '').split('');
+    var SEXW = { F: 'girls', M: 'boys' };
+    var lo = +yr.min, hi = +yr.max, raf = 0, timer = 0;
+    var sentence = function (y) {
+      var f = val(S.F, y) || 0, m = val(S.M, y) || 0, t = f + m, parts = [], s;
+      if (f) parts.push(fmt(f) + (f === 1 ? ' girl' : ' girls'));
+      if (m) parts.push(fmt(m) + (m === 1 ? ' boy' : ' boys'));
+      s = t ? ', ' + fmt(t) + (t === 1 ? ' baby' : ' babies') + ' named ' + nm + (t === 1 ? ' was' : ' were') + ' born (' + parts.join(', ') + ', as recorded by SSA).'
+        : ', no babies named ' + nm + ' were recorded by SSA (fewer than 5 or none).';
+      if (ranks.length) s += ' Rank: ' + ranks.map(function (x) { var r = val(S['R' + x], y); return (r ? '#' + fmt(r) + ' for ' : 'not ranked for ') + SEXW[x]; }).join(', ') + '.';
+      return s;
+    };
+    var paint = function () {
+      raf = 0;
+      var y = +yr.value;
+      var xp = n > 1 ? (y - first) * 100 / (n - 1) : 0;
+      mark.setAttribute('x1', xp + '%'); mark.setAttribute('x2', xp + '%');
+      yr.style.setProperty('--p', (hi > lo ? (y - lo) * 100 / (hi - lo) : 100) + '%');
+      yr.setAttribute('aria-valuetext', String(y));
+      out.textContent = y;
+      txt.textContent = 'In ';
+      var a = document.createElement('a');
+      a.href = '/year/' + y + '/';
+      a.textContent = y;
+      txt.appendChild(a);
+      txt.appendChild(document.createTextNode(sentence(y)));
+      clearTimeout(timer);
+      timer = setTimeout(function () { live.textContent = 'In ' + y + sentence(y); }, 700);
+    };
+    yr.addEventListener('input', function () { if (!raf) raf = requestAnimationFrame(paint); });
+    paint();
+    live.textContent = '';
+    clearTimeout(timer);
   }
 
   svg.addEventListener('pointermove', function (e) { show(fromEvent(e)); });

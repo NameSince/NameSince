@@ -92,9 +92,8 @@ export function render(model, h) {
   return pages;
 }
 
-const SPARK = (cls) => `<svg class="nm-spark ${cls}" aria-hidden="true" viewBox="0 0 34 34"><path d="M17 0c1 9 4 14 17 17-13 3-16 8-17 17-1-9-4-14-17-17 13-3 16-8 17-17z"/></svg>`;
-const MOON = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 36 36"><path d="M24 4a14 14 0 1 0 8 26A11 11 0 1 1 24 4z" fill="#F7BFD6" stroke="#1E1E1E" stroke-width="2.5" stroke-linejoin="round"/><circle cx="21" cy="17" r="1.6" fill="#1E1E1E"/><path d="M20 23q3 2 6 0" stroke="#D8482F" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-const SUN = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 36 36"><circle cx="18" cy="18" r="11" fill="#F39A2B" stroke="#1E1E1E" stroke-width="2.5"/><g stroke="#E84B3A" stroke-width="3" stroke-linecap="round"><path d="M18 1v4M18 31v4M1 18h4M31 18h4"/></g><circle cx="14.5" cy="16.5" r="1.6" fill="#1E1E1E"/><circle cx="21.5" cy="16.5" r="1.6" fill="#1E1E1E"/><path d="M15 22q3 2 6 0" stroke="#1E1E1E" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const DOT_F = '<span class="nm-dot nm-dot-f" aria-hidden="true"></span>';
+const DOT_M = '<span class="nm-dot nm-dot-m" aria-hidden="true"></span>';
 const RANK_YEARS = [2000, 1975, 1950];
 const TILE_BG = ['cream', 'pink', 'yellow', 'mint'];
 
@@ -146,8 +145,8 @@ function page(ctx, rec) {
 
   // ---- hero ----
   const sexChip = both
-    ? `<span class="chip nm-chip-both">${MOON}${SUN}&nbsp;Girls and boys</span>`
-    : dom === 'F' ? `<span class="chip nm-chip-f">${MOON}&nbsp;Girls’ name</span>` : `<span class="chip nm-chip-m">${SUN}&nbsp;Boys’ name</span>`;
+    ? `<span class="chip nm-chip-both">${DOT_F}${DOT_M}Girls and boys</span>`
+    : dom === 'F' ? `<span class="chip nm-chip-f">${DOT_F}Girls’ name</span>` : `<span class="chip nm-chip-m">${DOT_M}Boys’ name</span>`;
   const rs = ['F', 'M'].filter((s) => rankOf[s]).sort((a, b) => rankOf[a] - rankOf[b]);
   const rankChip = latest > 0 && rs.length
     ? `<span class="chip nm-chip-rank">#${fmt(rankOf[rs[0]])}${both ? ' ' + sexWord[rs[0]] : ''} in ${latestYear}</span>` : '';
@@ -156,7 +155,6 @@ function page(ctx, rec) {
     : `all ${sexWord[dom]}, as recorded by SSA`;
   const shareTotal = `${fmt(rec.total)} babies named ${N} were born since ${rec.first}. ${peakSentence}`;
   const hero = `<section class="sec nm-hero">
-${SPARK('sp1')}${SPARK('sp2')}
 <div class="nm-hero-main">
 <nav class="crumbs nm-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <span aria-current="page">${eN}</span></nav>
 <div class="nm-chips">${sexChip}${rankChip}</div>
@@ -204,11 +202,22 @@ ${SPARK('sp1')}${SPARK('sp2')}
 <table class="tbl"><thead><tr><th scope="col">Decade</th><th scope="col">Girls</th><th scope="col">Boys</th></tr></thead><tbody>${rows.join('')}</tbody></table>
 <p class="small">Girls and boys as recorded by SSA.${latestYear % 10 !== 9 ? ` The ${Math.floor(latestYear / 10) * 10}s run through ${latestYear}.` : ''}</p></details>`;
 
+  // ---- year slider (src/assets/chart.js wires it to #series; readout prefilled for the latest year) ----
+  const rkOrder = (rkArr[dom] && sexes.includes(dom) ? [dom] : []).concat(rkArr[other] && sexes.includes(other) ? [other] : []);
+  const slider = `<div class="nm-yr" id="nm-yr" data-name="${eN}" data-ranks="${rkOrder.join('')}">
+<div class="nm-yr-top"><label class="nm-k" for="nm-yr-in">Slide to any year</label><output class="ser nm-yr-y" id="nm-yr-out" for="nm-yr-in">${latestYear}</output></div>
+<input type="range" class="nm-yr-in" id="nm-yr-in" min="${rec.first}" max="${latestYear}" step="1" value="${latestYear}" aria-describedby="nm-yr-txt" style="--p:100%">
+<div class="nm-yr-ends small" aria-hidden="true"><span>${rec.first}</span><span>${latestYear}</span></div>
+<p class="nm-yr-txt" id="nm-yr-txt">${yearReadout(h, N, latestYear, latestF, latestM, rkOrder.map((s) => [s, rankOf[s]]))}</p>
+<p class="sr-only" id="nm-yr-live" aria-live="polite"></p>
+</div>`;
+
   const chart = `<section class="sec"><div class="card nm-chart-card">
 <div class="nm-chart-head"><h2 class="nm-k" id="chart-label" data-n="${esc(labN)}" data-r="${esc(labR)}">${esc(labN)}</h2>${legend}${hasRank ? '<div class="seg nm-seg" id="chart-view" role="group" aria-label="Chart view" hidden><button type="button" class="on" aria-pressed="true" data-chart-view="n">Babies</button><button type="button" aria-pressed="false" data-chart-view="r">Rank</button></div>' : ''}</div>
 <figure class="nm-chart">${svg}
 <figcaption class="small">Babies per year from Social Security card applications, ${xStart} to ${latestYear}. Girls and boys as recorded by SSA.${hidden.length ? ' Also ' + hidden.join(' and ') + '.' : ''}</figcaption>
 </figure>
+${slider}
 ${table}
 </div></section>
 <script type="application/json" id="series">${seriesJson(rec, li, firstYear, hasRank ? sexes : [])}</script>`;
@@ -328,4 +337,21 @@ function lastUsedYear(rec, li, firstYear) {
     if ((rec.F && rec.F[i]) || (rec.M && rec.M[i])) return firstYear + i;
   }
   return 0;
+}
+
+/** Readout sentence for one year (chart.js builds the same sentence in the browser). */
+function yearReadout(h, N, y, f, m, ranks) {
+  const { esc, fmt, SEX } = h;
+  const t = f + m;
+  const yl = `<a href="/year/${y}/">${y}</a>`;
+  let s;
+  if (!t) s = `In ${yl}, no babies named ${esc(N)} were recorded by SSA (fewer than 5 or none).`;
+  else {
+    const parts = [];
+    if (f) parts.push(`${fmt(f)} ${f === 1 ? 'girl' : 'girls'}`);
+    if (m) parts.push(`${fmt(m)} ${m === 1 ? 'boy' : 'boys'}`);
+    s = `In ${yl}, ${fmt(t)} ${t === 1 ? 'baby' : 'babies'} named ${esc(N)} ${t === 1 ? 'was' : 'were'} born (${parts.join(', ')}, as recorded by SSA).`;
+  }
+  if (ranks.length) s += ' Rank: ' + ranks.map(([x, r]) => (r ? `#${fmt(r)} for ` : 'not ranked for ') + SEX[x]).join(', ') + '.';
+  return s;
 }

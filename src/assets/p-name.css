@@ -12,12 +12,12 @@ html[data-theme="normal"] .page-name { --nm-tip-lift: 0 4px 14px rgba(30, 30, 30
 
 /* ---------- hero ---------- */
 .page-name .nm-hero { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px; align-items: end; padding-top: 36px; }
-.page-name .nm-spark { position: absolute; fill: var(--pink, #F7BFD6); pointer-events: none; display: var(--deco, block); }
-.page-name .nm-spark.sp1 { width: 34px; height: 34px; top: 70px; right: 46%; }
-.page-name .nm-spark.sp2 { width: 24px; height: 24px; top: 20px; right: 4%; }
 .page-name .nm-crumbs { font: 600 13px Inter, system-ui, sans-serif; color: var(--on-bg, var(--nm-ink)); margin: 0 0 12px; }
 .page-name .nm-crumbs a { color: var(--on-bg, var(--nm-ink)); font-weight: 700; }
 .page-name .nm-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.page-name .nm-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+.page-name .nm-dot-f { background: #D25C8C; }
+.page-name .nm-dot-m { background: #C8650A; }
 .page-name .nm-chips .chip { gap: 2px; color: var(--nm-ink); }
 .page-name .nm-chip-f { background: var(--tint-pink, #F7BFD6); }
 .page-name .nm-chip-m { background: var(--tint-sun, #F39A2B); }
@@ -52,6 +52,22 @@ html[data-theme="normal"] .page-name { --nm-tip-lift: 0 4px 14px rgba(30, 30, 30
 .page-name .nm-table th, .page-name .nm-table td { text-align: right; padding: 8px 10px; border-bottom: 2px dashed var(--nm-dash); font-variant-numeric: tabular-nums; }
 .page-name .nm-table th:first-child, .page-name .nm-table td:first-child { text-align: left; }
 .page-name .nm-table th { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--nm-muted); border-bottom: 3px solid var(--nm-ink); }
+
+/* ---------- year slider (under the chart; chart.js moves .year-mark and fills the readout) ---------- */
+.page-name .nm-yr { --nm-yr-fill: var(--tint-yellow, #F6C945); --nm-yr-edge: 0 0 0 2.5px var(--nm-ink); --nm-yr-thumb-ring: 0 0 0 3px var(--nm-ink); --nm-yr-th: 30px; margin-top: 18px; padding-top: 14px; border-top: 2px dashed var(--nm-dash); }
+html[data-theme="normal"] .page-name .nm-yr { --nm-yr-fill: #E9B949; --nm-yr-edge: 0 0 0 1px #8A8077; --nm-yr-thumb-ring: 0 1px 4px rgba(30, 30, 30, .35); }
+.page-name .nm-yr-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.page-name .nm-yr-y { font-size: 30px; font-weight: 900; line-height: 1; color: var(--nm-ink); font-variant-numeric: tabular-nums; }
+.page-name .nm-yr-in { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 6px 0 0; background: transparent; cursor: pointer; }
+.page-name .nm-yr-in:focus { outline: none; }
+.page-name .nm-yr-in:focus-visible { outline: 3px solid var(--nm-ink); outline-offset: 2px; border-radius: 12px; }
+.page-name .nm-yr-in::-webkit-slider-runnable-track { height: 12px; border-radius: 999px; box-shadow: var(--nm-yr-edge); background: linear-gradient(to right, var(--nm-yr-fill) var(--p, 100%), var(--surface-2, #fff) var(--p, 100%)); }
+.page-name .nm-yr-in::-moz-range-track { height: 12px; border-radius: 999px; box-shadow: var(--nm-yr-edge); background: linear-gradient(to right, var(--nm-yr-fill) var(--p, 100%), var(--surface-2, #fff) var(--p, 100%)); }
+.page-name .nm-yr-in::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--nm-yr-th); height: var(--nm-yr-th); margin-top: calc(6px - var(--nm-yr-th) / 2); border: 3px solid var(--surface, #FFF7E6); border-radius: 50%; background: var(--red-btn, #C4412A); box-shadow: var(--nm-yr-thumb-ring); }
+.page-name .nm-yr-in::-moz-range-thumb { box-sizing: border-box; width: var(--nm-yr-th); height: var(--nm-yr-th); border: 3px solid var(--surface, #FFF7E6); border-radius: 50%; background: var(--red-btn, #C4412A); box-shadow: var(--nm-yr-thumb-ring); }
+.page-name .nm-yr-ends { display: flex; justify-content: space-between; margin: 0; color: var(--nm-muted); font-variant-numeric: tabular-nums; }
+.page-name .nm-yr-txt { margin: 10px 0 0; min-height: 3em; font: 500 16px/1.5 Inter, system-ui, sans-serif; color: var(--nm-ink); }
+.page-name .nm-yr-txt a { color: var(--red-ink, #B8391F); font-weight: 700; }
 
 /* ---------- rank tiles ---------- */
 .page-name .nm-ranks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
@@ -120,12 +136,13 @@ html[data-theme="normal"] .page-name { --nm-tip-lift: 0 4px 14px rgba(30, 30, 30
 @media (max-width: 899px) {
   .page-name .nm-hero { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 20px; }
   .page-name .nm-big { font-size: min(88px, calc((100vw - 48px) / (var(--nl) * .6))); text-shadow: var(--nm-big-shadow-sm, 4px 4px 0 var(--nm-ink)); }
-  .page-name .nm-spark.sp1 { top: 40px; right: 14px; width: 22px; height: 22px; }
-  .page-name .nm-spark.sp2 { display: none; }
   .page-name .nm-total { transform: rotate(1deg); margin: 0 4px; }
   .page-name .nm-chart-card { padding: 22px 18px; }
   .page-name .nm-chart-head .nm-k { flex-basis: 100%; }
   .page-name .nm-seg button { min-height: 44px; }
+  .page-name .nm-yr { --nm-yr-th: 44px; }
+  .page-name .nm-yr-in { height: 52px; }
+  .page-name .nm-yr-txt { min-height: 6em; font-size: 15px; }
   .page-name .nm-ranks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .page-name .nm-rank { padding: 16px 18px; }
   .page-name .nm-rank-n { font-size: 34px; }
