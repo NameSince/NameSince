@@ -390,3 +390,21 @@ html[data-theme="colorful"] .tk-bar .tk-in{box-shadow:0 -3px 0 #1E1E1E}
 .hm-bv-chart .b{stroke:var(--bv-b)}.hm-bv-chart .g{stroke:var(--bv-g)}
 .hm-bv-ax{display:flex;justify-content:space-between;font:600 12px Inter,sans-serif;margin-top:6px}
 @media (max-width:899px){.hm-bv{grid-template-columns:minmax(0,1fr);gap:12px}.hm-bv-big{font-size:28px}.hm-bv-chart svg{height:110px}}
+
+/* Chart of the hour, narrow card (phones, tablets): name on the left, numbers on the right, so the card
+   does not waste its right half. Below 360px of card width there is no room, so the numbers sit in one row
+   under the name. Height never depends on the name: one line, ellipsis. */
+@container (min-width:360px) and (max-width:560px){
+  .mk-ft{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:start}
+  .mk-fl{min-width:0}
+  .mk-feat .mk-fq{display:block;text-align:right;margin-top:22px}
+  .mk-feat .mk-fq .mk-c{margin-top:4px}
+  .mk-feat .mk-fy{white-space:nowrap}
+}
+.mk-feat .mk-fn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* scrubbing the hour chart (ticker.js scrub): finger or mouse shows each year's number */
+.mk-feat .mk-fc{cursor:crosshair;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.mk-tip{display:none;position:absolute;left:12px;transform:translateY(-130%);white-space:nowrap;font:700 13px Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--surface);background:var(--text);padding:4px 9px;border-radius:999px;pointer-events:none}
+.mk-tip.lt{left:auto;right:12px}
+.mk-feat.scrub .mk-tip{display:block}

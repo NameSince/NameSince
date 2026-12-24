@@ -166,7 +166,9 @@
           var top = mx === mn ? 55 : 24 + (1 - (Math.max(mn, a.v) - mn) / (mx - mn)) * 62;
           mark.style.left = x + '%';
           mark.firstChild.style.top = top + '%';
-          mark.hidden = y === latest || !inside;
+          mark.hidden = (y === latest && !feat.classList.contains('scrub')) || !inside;
+          var tip = mark.querySelector('.mk-tip');
+          if (tip) { tip.textContent = y + ': ' + (a.v ? fmt(a.v) : 'none'); tip.style.top = top + '%'; tip.classList.toggle('lt', x > 62); }
         }
         sentence = y + '. ' + d.m + ': ' + babies(a.v) + ', ' + (rankKnown ? rankWords(a.r, d.x) + ', ' : '') + ch.w + '. The top 10 board shows ' + y + '.';
       }
@@ -187,6 +189,40 @@
     });
     var y0 = +prefs().year;
     if (y0 && y0 >= +inputs[0].min && y0 < latest) update(y0, true);
+    scrub();
+
+    /* Stock-chart scrubbing: move the mouse or slide a finger across the hour chart to read each year. */
+    function scrub() {
+      var fc = feat && feat.querySelector('.mk-fc'), mark = fc && fc.querySelector('.mk-cur');
+      if (!fc || !mark || !window.PointerEvent) return;
+      if (!mark.querySelector('.mk-tip')) mark.insertAdjacentHTML('beforeend', '<b class="mk-tip" aria-hidden="true"></b>');
+      var active = false, base = 0;
+      function yearAt(ev) {
+        var ly = feat.querySelector('.mk-ly.' + feat.getAttribute('data-range'));
+        if (!ly) return 0;
+        var s = +ly.getAttribute('data-s'), e = +ly.getAttribute('data-e'), r = fc.getBoundingClientRect();
+        var t = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
+        return Math.round(s + t * (e - s));
+      }
+      function move(ev) {
+        if (ev.pointerType !== 'mouse' && !active) return;
+        var y = yearAt(ev);
+        if (!y) return;
+        if (!feat.classList.contains('scrub')) { base = market.year; feat.classList.add('scrub'); }
+        update(y, true, true);
+      }
+      function end() {
+        active = false;
+        if (!feat.classList.contains('scrub')) return;
+        feat.classList.remove('scrub');
+        update(base || market.year, true, true);
+      }
+      fc.addEventListener('pointerdown', function (ev) { active = true; if (fc.setPointerCapture) try { fc.setPointerCapture(ev.pointerId); } catch (e) {} move(ev); });
+      fc.addEventListener('pointermove', move);
+      fc.addEventListener('pointerup', function () { if (active) end(); });
+      fc.addEventListener('pointercancel', function () { if (active) end(); });
+      fc.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') end(); });
+    }
   }
 
   /* ---------- (d) remember the popularity curve pick (birthday.js switches the panel) ---------- */
