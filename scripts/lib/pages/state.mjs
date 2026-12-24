@@ -5,10 +5,10 @@ import { stateMapSection } from '../statemap.mjs';
 export const SCSS = '<link rel="stylesheet" href="/assets/p-statemap.css"><link rel="stylesheet" href="/assets/p-state.css">';
 const PCSS = '<link rel="stylesheet" href="/assets/p-state.css">';
 
-export const sun = (s = 36) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 36 36"><circle cx="18" cy="18" r="11" fill="#F39A2B" stroke="#1E1E1E" stroke-width="2.5"/><g stroke="#E84B3A" stroke-width="3" stroke-linecap="round"><path d="M18 1v4M18 31v4M1 18h4M31 18h4"/></g><circle cx="14.5" cy="16.5" r="1.6" fill="#1E1E1E"/><circle cx="21.5" cy="16.5" r="1.6" fill="#1E1E1E"/><path d="M15 22q3 2 6 0" stroke="#1E1E1E" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
-export const moon = (s = 36) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 36 36"><path d="M24 4a14 14 0 1 0 8 26A11 11 0 1 1 24 4z" fill="#F7BFD6" stroke="#1E1E1E" stroke-width="2.5" stroke-linejoin="round"/><circle cx="21" cy="17" r="1.6" fill="#1E1E1E"/><path d="M20 23q3 2 6 0" stroke="#D8482F" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+export const sun = () => '<span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#F39A2B;box-shadow:0 0 0 2px #1E1E1E;flex:none;vertical-align:middle"></span>';
+export const moon = () => '<span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#F7BFD6;box-shadow:0 0 0 2px #1E1E1E;flex:none;vertical-align:middle"></span>';
 const SPARK = (cls) => `<svg class="st-spark ${cls}" aria-hidden="true" viewBox="0 0 34 34"><path d="M17 0c1 9 4 14 17 17-13 3-16 8-17 17-1-9-4-14-17-17 13-3 16-8 17-17z"/></svg>`;
-export const sparks = () => SPARK('sp1') + SPARK('sp2') + SPARK('sp3');
+export const sparks = () => '';
 
 export function runs(list) {
   // list: [{year, slug, count}] in year order -> [{slug, from, to}]

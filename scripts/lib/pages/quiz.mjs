@@ -1,7 +1,7 @@
 // /quiz/: guess the decade. Questions are drawn in the browser from /data/quiz.json (src/assets/quiz.js).
 const PCSS = '<link rel="stylesheet" href="/assets/p-quiz.css">';
 
-const SUN = '<svg aria-hidden="true" width="140" height="140" viewBox="0 0 36 36"><circle cx="18" cy="18" r="11" fill="#F39A2B" stroke="#1E1E1E" stroke-width="2.5"/><g stroke="#E84B3A" stroke-width="3" stroke-linecap="round"><path d="M18 1v4M18 31v4M1 18h4M31 18h4"/></g><circle cx="14.5" cy="16.5" r="1.6" fill="#1E1E1E"/><circle cx="21.5" cy="16.5" r="1.6" fill="#1E1E1E"/><path d="M15 22q3 2 6 0" stroke="#1E1E1E" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const SUN = '';
 
 export function render(model, h) {
   const F = model.firstYear, L = model.latestYear;
@@ -12,7 +12,6 @@ export function render(model, h) {
 </section>
 <section class="sec">
 <div class="card qz-card" id="quiz" data-first="${F}" data-latest="${L}">
-<div class="qz-sun">${SUN}</div>
 <div class="quiz-stage"><p class="body">Loading the quiz...</p></div>
 <noscript><p class="body">This quiz needs JavaScript. You can still explore every name by year on the <a href="/year/">year pages</a>, or see what is <a href="/rising/">rising now</a>.</p></noscript>
 </div>

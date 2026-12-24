@@ -303,7 +303,12 @@ html[data-theme="colorful"] .theme-sw [data-theme-set="colorful"], html:not([dat
 .ft-theme { margin: 18px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
 .ft-theme > span { font: 700 13px var(--sans); letter-spacing: .1em; text-transform: uppercase; }
 .sw-foot button { min-height: 40px; padding: 0 14px; font-size: 14px; }
-.ft-calm-mark { display: none; }
+.ft-calm-mark { display: inline-flex; }
+.ft-calm-mark svg { width: 34px; height: 34px; }
+.ft-scene { height: auto !important; padding: 26px 0 22px; }
+.ft-say { position: static !important; transform: none !important; width: auto !important; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.ft-say p { font-size: 44px !important; }
+@media (max-width: 899px) { .ft-say p { font-size: 28px !important; } .ft-calm-mark svg { width: 26px; height: 26px; } }
 
 /* ---------- Normal theme: calm footer band (art hidden, one slim line) ---------- */
 html:not([data-theme="colorful"]) .ft-scene { height: auto; padding: 0 0 20px; }

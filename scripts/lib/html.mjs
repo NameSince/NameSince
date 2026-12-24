@@ -54,12 +54,12 @@ export function stateLink(rec, text) {
 
 
 // ---------- Brand art (inline SVG, palette from the sun and moon painting) ----------
-const MARK = '<svg class="brand-mark" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="9" fill="#F39A2B"/><g stroke="#E84B3A" stroke-width="3" stroke-linecap="round"><path d="M15 1v4M15 25v4M1 15h4M25 15h4M5 5l3 3M22 22l3 3M5 25l3-3M22 8l3-3"/></g></svg>';
+const MARK = '';
 const BRAND = `${MARK}<span>Name<span>Since</span></span>`;
 const SEARCH_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 const SPARK_PATH = 'M17 0c1 9 4 14 17 17-13 3-16 8-17 17-1-9-4-14-17-17 13-3 16-8 17-17z';
 const spark = (style, size) => `<svg class="spark-deco" aria-hidden="true" focusable="false" style="${style}" width="${size}" height="${size}" viewBox="0 0 34 34"><path d="${SPARK_PATH}"/></svg>`;
-const SPARKS = spark('top:150px;right:46%', 34) + spark('top:560px;right:24px', 26) + spark('top:1180px;left:12px', 22) + spark('top:1900px;right:18px', 30);
+const SPARKS = '';
 
 const NAV = [
   ['/#search', 'Search'],
@@ -95,35 +95,9 @@ function isCurrent(href, path) {
 }
 
 // Footer scene: the sun (flame hair) chasing the moon across the sky, with the mint and black swirl between them.
-const FT_SUN = `<svg class="ft-sun ft-bob" viewBox="0 0 300 230" aria-hidden="true" focusable="false">
-<path d="M70 168C42 120 64 52 128 50C164 22 214 10 268 4C238 30 222 46 212 62C246 52 276 58 300 56C272 82 248 96 228 110C254 114 278 126 296 142C262 152 232 160 204 172C192 206 150 222 114 212C86 204 74 190 70 168Z" fill="#F6C945" stroke="#1E1E1E" stroke-width="3" stroke-linejoin="round"/>
-<path d="M92 158C80 118 98 76 140 70C170 46 204 34 238 28C218 48 206 62 198 76C222 72 246 76 264 76C240 94 220 106 204 116C224 122 242 130 256 140C230 146 206 152 186 160C176 182 146 194 120 188C104 184 96 172 92 158Z" fill="#F39A2B"/>
-<path d="M150 72C178 60 204 50 226 44M168 96C196 90 222 90 244 92M176 122C204 124 226 130 240 136M170 150C192 160 208 166 222 168" fill="none" stroke="#E84B3A" stroke-width="9" stroke-linecap="round"/>
-<circle cx="122" cy="138" r="52" fill="#F5A26F" stroke="#1E1E1E" stroke-width="3"/>
-<path d="M92 120q10-5 20 0M134 120q10-5 20 0" fill="none" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"/>
-<path d="M92 131q10-8 20 0q-10 8-20 0Z" fill="#fff" stroke="#1E1E1E" stroke-width="2"/><circle cx="105" cy="131" r="4" fill="#2F8A4C"/>
-<path d="M134 131q10-8 20 0q-10 8-20 0Z" fill="#fff" stroke="#1E1E1E" stroke-width="2"/><circle cx="147" cy="131" r="4" fill="#2F8A4C"/>
-<path d="M122 128l-7 22h13Z" fill="#1E1E1E"/>
-<circle cx="96" cy="152" r="8" fill="#F7BFD6"/><circle cx="150" cy="152" r="8" fill="#F7BFD6"/>
-<path d="M112 166q10 6 20 0q-10 4-20 0Z" fill="#D8482F" stroke="#D8482F" stroke-width="3" stroke-linejoin="round"/>
-</svg>`;
-const FT_MOON = `<svg class="ft-moon ft-bob2" viewBox="0 0 180 230" aria-hidden="true" focusable="false">
-<path d="M72 12A102 102 0 0 1 72 218A50 103 0 0 0 72 12Z" fill="#F7BFD6" stroke="#1E1E1E" stroke-width="3" stroke-linejoin="round"/>
-<path d="M126 92q9 7 18 0" fill="none" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"/>
-<path d="M126 92q9 -6 18 0" fill="#B7B2F0"/>
-<circle cx="146" cy="120" r="9" fill="#F28DA8"/>
-<path d="M118 150q6 3 11 0q-5 5-11 0Z" fill="#D8482F" stroke="#D8482F" stroke-width="3" stroke-linejoin="round"/>
-</svg>`;
-const FT_SWIRL = `<svg class="ft-swirl" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-<path d="M0 132C150 58 300 36 480 66C650 94 800 26 975 50C1000 80 1000 128 980 152C820 128 700 206 500 196C320 186 160 214 0 202Z" fill="#7FC19A" stroke="#1E1E1E" stroke-width="3" vector-effect="non-scaling-stroke"/>
-<path d="M30 156C180 84 330 74 500 94C660 110 800 64 970 86C912 124 866 160 766 172C622 188 522 162 382 178C252 192 136 206 30 156Z" fill="#1E1E1E"/>
-<ellipse cx="830" cy="44" rx="56" ry="13" fill="#1E1E1E"/>
-<circle cx="300" cy="120" r="3" fill="#F7BFD6"/><circle cx="640" cy="112" r="2.5" fill="#FFF7E6"/><circle cx="455" cy="166" r="2.5" fill="#F7BFD6"/><circle cx="760" cy="150" r="3" fill="#FFF7E6"/><circle cx="210" cy="158" r="2.5" fill="#FFF7E6"/>
-</svg>`;
 const FT_SPARKS = [['8%', '14%', 26, ''], ['31%', '6%', 18, ' d2'], ['69%', '84%', 22, ' d3'], ['93%', '18%', 20, ' d2'], ['52%', '90%', 16, ''], ['86%', '74%', 14, ' d3']]
   .map(([l, t, s, d]) => `<svg class="ft-spark ft-twinkle${d}" style="left:${l};top:${t}" width="${s}" height="${s}" viewBox="0 0 34 34" aria-hidden="true" focusable="false"><path d="${SPARK_PATH}"/></svg>`).join('');
-const FT_CLOUDS = '<span class="ft-cloud" style="left:38%;top:80%"></span><span class="ft-cloud sm" style="left:58%;top:12%"></span><span class="ft-cloud sm" style="left:16%;top:86%"></span>';
-const MINI_SUN = '<svg viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle cx="18" cy="18" r="11" fill="#F39A2B" stroke="#1E1E1E" stroke-width="2.5"/><g stroke="#E84B3A" stroke-width="3" stroke-linecap="round"><path d="M18 1v4M18 31v4M1 18h4M31 18h4"/></g><circle cx="14.5" cy="16.5" r="1.6" fill="#1E1E1E"/><circle cx="21.5" cy="16.5" r="1.6" fill="#1E1E1E"/><path d="M15 22q3 2 6 0" stroke="#1E1E1E" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const MINI_SUN = '';
 
 function footerHtml() {
   const L = siteInfo.latestYear;
@@ -134,7 +108,6 @@ function footerHtml() {
   return `<footer class="site-foot">
 <div class="ft-sky">
 <div class="ft-scene">
-${FT_SWIRL}${FT_SUN}${FT_MOON}${FT_SPARKS}${FT_CLOUDS}
 <div class="ft-say"><span class="ft-calm-mark">${MINI_SUN}</span><p>Every name has a <em>since</em>.</p></div>
 </div>
 </div>
@@ -186,6 +159,13 @@ export function layout({ title, description = '', canonical = '/', body = '', he
   return `<!DOCTYPE html>
 <html lang="en" data-theme="normal">
 <head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=GTM-KPMGBDTW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 <meta charset="utf-8">
 <meta name="theme-color" content="#F7F5F0" id="ns-tc">
 <script>${THEME_JS}</script>
@@ -204,7 +184,6 @@ export function layout({ title, description = '', canonical = '/', body = '', he
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 ${FONTS}
 <link rel="stylesheet" href="/assets/style.css">
-<!-- GA4 placeholder: add gtag.js here (no personal info, §8). -->
 ${head}
 </head>
 <body id="top"${bodyClass ? ` class="${esc(bodyClass)}"` : ''}>

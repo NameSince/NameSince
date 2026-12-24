@@ -111,8 +111,8 @@ export function buildGenData(model) {
   };
 }
 
-const MOON = '<svg aria-hidden="true" width="40" height="40" viewBox="0 0 36 36"><path d="M24 4a14 14 0 1 0 8 26A11 11 0 1 1 24 4z" fill="#F7BFD6" stroke="#1E1E1E" stroke-width="2.5" stroke-linejoin="round"/><circle cx="21" cy="17" r="1.6" fill="#1E1E1E"/><path d="M20 23q3 2 6 0" stroke="#D8482F" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-const SPARK = (cls) => `<svg class="gen-spark ${cls}" aria-hidden="true" viewBox="0 0 34 34"><path d="M17 0c1 9 4 14 17 17-13 3-16 8-17 17-1-9-4-14-17-17 13-3 16-8 17-17z"/></svg>`;
+const MOON = '';
+const SPARK = () => '';
 
 export function render(model, h) {
   const L = model.latestYear, FY = model.firstYear;
