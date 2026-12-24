@@ -100,7 +100,7 @@ function tickerSection(model, h, L, li, n = 12) {
     const label = `${r.name}, number ${rk} for ${sexw}: ${h.fmt(arr[li])} babies were born in ${L}, ${ch.w}`;
     return `<li><a class="tk-i" href="${h.esc(h.nameHref(model, slug))}" aria-label="${h.esc(label)}"><span class="tk-a"><span class="ser tk-n">${h.esc(r.name)}</span><span class="tk-c ${ch.c}">${ch.t}</span></span><span class="tk-b">${h.fmt(arr[li])} <span class="tk-x">${sex === 'F' ? 'Girls' : 'Boys'} #${rk}</span></span>${spark(arr, li, label, h.esc, [RANGES[1]])}</a></li>`;
   }).join('');
-  return `<section class="tk" aria-label="Name ticker: top names of ${L} with the change from ${L - 1}">
+  return `<section class="tk tk-bar" aria-label="Name ticker: top names of ${L} with the change from ${L - 1}">
 <div class="tk-in"><div class="tk-lab" aria-hidden="true">${L}<br>vs ${L - 1}</div>
 <div class="tk-vp" id="tk-vp"><ul class="tk-tr" id="tk-tr">${lis}</ul></div>
 <button type="button" class="tk-btn" id="tk-btn" hidden>Pause</button></div>
@@ -201,8 +201,12 @@ export function render(model, h) {
     if (s && rec(s) && !curveSlugs.includes(s) && curveSlugs.length < 5) curveSlugs.push(s);
   }
 
+  // "Pick a name" segmented row inside the curve card: it switches the panel right under it.
   const tries = curveSlugs.map((s, i) =>
-    `<a class="pill${i === 0 ? ' on' : ''}" href="${href(s)}" data-curve="${i}" data-slug="${h.esc(s)}">${h.esc(rec(s).name)}</a>`).join('');
+    `<a class="hm-pick-b${i === 0 ? ' on' : ''}" href="${href(s)}" data-curve="${i}" data-slug="${h.esc(s)}">${h.esc(rec(s).name)}</a>`).join('');
+  // Plain links to name pages under the hero search (not the curve control).
+  const exSlugs = ['mary', 'james', 'emma', 'william', 'ava', 'noah'].filter((s) => rec(s) && !curveSlugs.includes(s)).slice(0, 3);
+  const exLinks = exSlugs.map((s) => `<a href="${href(s)}">${h.esc(rec(s).name)}</a>`).join(', ');
 
   const hero = `<section class="sec g12 hm-hero" aria-labelledby="hm-h1">
 <div class="s6 hm-hero-t">
@@ -218,7 +222,7 @@ export function render(model, h) {
 </form>
 <ul id="suggest" class="suggest" role="listbox" aria-label="Matching names" hidden></ul>
 </div>
-<div class="hm-tries" aria-label="Try a name">${tries}</div>
+${exLinks ? `<p class="small hm-exl">Or open a name page: ${exLinks}.</p>` : ''}
 <div id="result" class="result" aria-live="polite"></div>
 </div>
 ${figure}
@@ -244,7 +248,7 @@ ${figure}
     const label = `Babies named ${r.name} each year, ${F0} to ${L}. Peak in ${r.peakYear} with ${h.fmt(r.peakCount)} babies.`;
     return `<div class="hm-cv" data-curve-panel="${i}"${i ? ' hidden' : ''}>
 <div class="hm-cv-top">
-<div><div class="hm-k">Babies per year</div><div class="ser big hm-cv-name">${h.esc(r.name)}</div></div>
+<div><div class="ser big hm-cv-name">${h.esc(r.name)}</div></div>
 <div class="hm-stats">
 <div class="hm-st"><div class="hm-st-k">${L}</div><div class="ser hm-st-v">${now ? h.fmt(now) : 'None'}</div></div>
 <div class="hm-st y"><div class="hm-st-k">Rank</div><div class="ser hm-st-v">${rk ? '#' + h.fmt(rk) : 'Unranked'}</div></div>
@@ -261,8 +265,11 @@ ${figure}
 <div class="small hm-cv-foot"><span>Since ${r.first}: <strong>${h.fmt(r.total)}</strong> babies were born named ${h.esc(r.name)}${r.totalF && r.totalM ? ` (${h.fmt(r.totalF)} girls, ${h.fmt(r.totalM)} boys, as recorded by SSA)` : ''}.</span><a href="${href(slug)}">Every year for ${h.esc(r.name)} →</a></div>
 </div>`;
   };
-  const curveSec = `<section class="sec hm-curve" aria-label="Popularity curve">
-<div class="card hm-cv-card" id="hm-curve">${curveSlugs.map(curve).join('')}</div>
+  const curveSec = `<section class="sec hm-curve" aria-labelledby="cv-h">
+<div class="card hm-cv-card">
+<div class="hm-cv-head"><h2 class="hm-k hm-cv-k" id="cv-h">Babies per year</h2>
+<div class="hm-pick"><span class="hm-pick-l" id="cv-pick">Pick a name</span><div class="hm-tries" role="group" aria-labelledby="cv-pick">${tries}</div></div></div>
+<div id="hm-curve">${curveSlugs.map(curve).join('')}</div></div>
 <script>${CURVE_RESTORE}</script>
 </section>`;
 
@@ -364,7 +371,7 @@ ${fact(h.fmt(latestPairs), `name and sex pairs recorded in ${L}`)}
 </section>`;
 
   const map = stateMapSection(model, h, { title: 'Every state, its favorite name', id: 'hmap' });
-  const body = hero + tickerSection(model, h, L, li) + curveSec + map + top10 + riseBday + born + explore + facts;
+  const body = hero + curveSec + map + top10 + riseBday + born + explore + facts + tickerSection(model, h, L, li);
 
   const jsonld = {
     '@context': 'https://schema.org',

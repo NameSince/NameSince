@@ -73,14 +73,19 @@ const NAV = [
   ['/quiz/', 'Quiz'],
   ['/about/', 'About'],
 ];
+// Simple line icons for the phone menu drawer (stroke only, 24px grid).
 const ICONS = {
   Search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   Years: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  States: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   Rising: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+  Rare: '<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 18 3-18"/>',
   Generator: '<path d="M12 3l2.5 6 6 .5-4.5 4 1.5 6-5.5-3.5L6.5 19.5 8 13.5 3.5 9.5l6-.5z"/>',
+  Quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
   About: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
 };
-const TABS = [['/#search', 'Search', ['/']], ['/year/', 'Years', ['/year/', '/turning/']], ['/rising/', 'Rising', ['/rising/', '/rare/']], ['/generator/', 'Generator', ['/generator/']], ['/about/', 'About', ['/about/']]];
+const MENU_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+const CLOSE_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
 // Theme switch (Colorful / Normal). The visible state is CSS on <html data-theme>, so it is right before app.js runs;
 // app.js keeps aria-pressed in step and stores the choice in localStorage.ns_theme.
@@ -118,13 +123,14 @@ function footerHtml() {
 <div class="ft-brand"><a class="brand" href="/" aria-label="NameSince home">${BRAND}</a><p class="ft-tag">How many babies got each name, year by year, since 1880. Straight from SSA baby name records.</p><a class="pill dark" href="/#search">${SEARCH_ICO.replace('<svg', '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"')}Search any name</a></div>
 ${col('c1', 'Explore', [['/#search', 'Search names'], ['/year/', 'Names by year'], ['/state/', 'Names by state'], ['/territory/', 'Territories'], ['/rising/', 'Rising and falling'], ['/rare/', 'Rare names']])}
 ${col('c2', 'Play', [['/generator/', 'Name generator'], ['/quiz/', 'Guess the decade'], ['/turning/', 'Names turning 1 to 100'], ['/turning/30/', 'Turning 30'], ['/turning/40/', 'Turning 40'], ['/turning/50/', 'Turning 50']])}
-${col('c3', 'About', [['/about/', 'About the data'], ['/about/#counts', 'How counts work'], [L ? `/year/${L}/` : '/year/', L ? `Newest data: ${L}` : 'Newest data']])}
+${col('c3', 'About', [['/about/', 'About the data'], ['/about/#counts', 'How counts work'], [L ? `/year/${L}/` : '/year/', L ? `Newest data: ${L}` : 'Newest data'], ['/privacy/', 'Privacy']])}
 </div>
 ${years.length ? `<div class="ft-years"><span>Jump to a year</span>${yearPills}<a class="pill dark ft-top-link" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to top</a></div>` : ''}
 <div class="ft-legal">${MINI_SUN}<div>
 <p>Independent site. Not affiliated with the Social Security Administration. Data: SSA baby names from Social Security card applications.</p>
 <p>Names given to fewer than 5 babies in a year are not included by SSA.</p>
 ${through}
+<p><a class="ft-privacy" href="/privacy/">Privacy</a></p>
 </div></div>
 <div class="ft-theme"><span>Look of the site</span>${themeSwitch('sw-foot')}</div>
 <p class="ft-sign"><span>NameSince counts babies, as recorded by SSA. No name meanings, just the numbers.</span><span>namesince.com</span></p>
@@ -137,6 +143,14 @@ function canonicalUrl(c) {
   if (/^https?:\/\//.test(c)) return c;
   return SITE + (c.startsWith('/') ? c : '/' + c);
 }
+
+// Consent Mode v2 defaults: must run before gtag.js loads. EEA (30) + GB + CH: analytics denied until Accept;
+// elsewhere analytics granted by default. No ads on this site, so ad signals are denied everywhere.
+const CONSENT_REGIONS = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'];
+const CONSENT_JS = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:${JSON.stringify(CONSENT_REGIONS).replace(/"/g, "'")},wait_for_update:500});
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+(function(){try{var c=localStorage.getItem('ns_consent');if(c==='granted')gtag('consent','update',{analytics_storage:'granted'});else if(c==='denied')gtag('consent','update',{analytics_storage:'denied'});}catch(e){}})();`;
 
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,500,100,1;0,9..144,700,100,1;0,9..144,900,100,1;1,9..144,500,100,1&amp;family=Inter:wght@400;500;600;700&amp;display=swap">';
 
@@ -152,15 +166,18 @@ export function layout({ title, description = '', canonical = '/', body = '', he
   const t = esc(title);
   const d = esc(description);
   const nav = NAV.map(([href, label]) => `<a class="nav" href="${href}"${isCurrent(href, path) && href !== '/#search' ? ' aria-current="page"' : ''}>${label}</a>`).join('');
-  const tabs = TABS.map(([href, label, act]) => {
-    const on = act.some((a) => (a === '/' ? path === '/' : path.startsWith(a)));
-    return `<a class="tab" href="${href}"${on ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[label]}</svg>${label}</a>`;
+  const drawerLinks = NAV.map(([href, label]) => {
+    const on = href === '/#search' ? path === '/' : isCurrent(href, path);
+    return `<li><a class="dw-link" href="${href}"${on ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[label]}</svg><span>${label}</span></a></li>`;
   }).join('');
   const all = ['/assets/app.js', ...scripts.filter((s) => s !== '/assets/app.js')];
   const scriptTags = [...new Set(all)].map((s) => `<script src="${esc(s)}" defer></script>`).join('\n');
   return `<!DOCTYPE html>
 <html lang="en" data-theme="normal">
 <head>
+<script>
+${CONSENT_JS}
+</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=GTM-KPMGBDTW"></script>
 <script>
@@ -209,7 +226,16 @@ ${themeSwitch('sw-head')}
 ${body}
 </main>
 ${footerHtml()}
-<nav class="tabbar" aria-label="Tabs">${tabs}</nav>
+<button type="button" class="sidetab" aria-expanded="false" aria-controls="ns-drawer">${MENU_ICO}<span>Menu</span></button>
+<div class="dw" id="ns-drawer" role="dialog" aria-modal="true" aria-labelledby="dw-title" hidden>
+<div class="dw-back" data-dw-close></div>
+<div class="dw-panel">
+<div class="dw-head"><p class="dw-title" id="dw-title">Menu</p><button type="button" class="dw-x" data-dw-close aria-label="Close menu">${CLOSE_ICO}</button></div>
+<nav aria-label="Menu"><ul class="dw-list">${drawerLinks}</ul></nav>
+<div class="dw-theme"><span>Look of the site</span>${themeSwitch('sw-drawer')}</div>
+<button type="button" class="dw-close" data-dw-close>${CLOSE_ICO}<span>Close</span></button>
+</div>
+</div>
 ${scriptTags}
 </body>
 </html>

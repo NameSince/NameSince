@@ -121,6 +121,134 @@
     window.addEventListener('storage', function (e) { if (e.key === 'ns_theme') setTheme(e.newValue, false); });
   }
 
-  function init() { decorate(); headerSearch(); themeSwitch(); }
+  // Phone menu: a side pull tab on the right edge (full while scrolling, faded when still) that opens a drawer.
+  function sideMenu() {
+    var tab = document.querySelector('.sidetab');
+    var dw = document.getElementById('ns-drawer');
+    if (!tab || !dw) return;
+    var root = document.documentElement;
+    var panel = dw.querySelector('.dw-panel');
+    var idleT = null, touchT = null, hideT = null, lastFocus = null;
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+    var wide = window.matchMedia && matchMedia('(min-width: 900px)');
+    function wake(ms) {
+      tab.classList.remove('st-idle');
+      if (idleT) clearTimeout(idleT);
+      idleT = setTimeout(function () { tab.classList.add('st-idle'); }, ms);
+    }
+    wake(2600);
+    window.addEventListener('scroll', function () { if (!isOpen()) wake(1200); }, { passive: true });
+    tab.addEventListener('touchstart', function () {
+      tab.classList.add('st-touch');
+      if (touchT) clearTimeout(touchT);
+      touchT = setTimeout(function () { tab.classList.remove('st-touch'); }, 1200);
+    }, { passive: true });
+    function focusables() {
+      return Array.prototype.filter.call(panel.querySelectorAll('a[href], button:not([disabled])'), function (el) { return el.offsetParent !== null; });
+    }
+    function isOpen() { return tab.getAttribute('aria-expanded') === 'true'; }
+    function open() {
+      if (isOpen()) return;
+      lastFocus = document.activeElement;
+      if (hideT) { clearTimeout(hideT); hideT = null; }
+      dw.hidden = false;
+      void dw.offsetWidth;
+      dw.classList.add('open');
+      root.classList.add('dw-lock');
+      tab.setAttribute('aria-expanded', 'true');
+      var first = panel.querySelector('.dw-link[aria-current="page"]') || panel.querySelector('.dw-link');
+      (first || panel.querySelector('.dw-x')).focus({ preventScroll: true });
+    }
+    function close(back) {
+      if (!isOpen()) return;
+      dw.classList.remove('open');
+      root.classList.remove('dw-lock');
+      tab.setAttribute('aria-expanded', 'false');
+      var quick = (reduce && reduce.matches);
+      if (quick) dw.hidden = true; else hideT = setTimeout(function () { dw.hidden = true; hideT = null; }, 300);
+      if (back !== false) (tab.offsetParent !== null ? tab : (lastFocus && lastFocus.focus ? lastFocus : tab)).focus({ preventScroll: true });
+      wake(1200);
+    }
+    tab.addEventListener('click', function () { if (isOpen()) close(); else open(); });
+    dw.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t.closest && t.closest('[data-dw-close]')) { close(); return; }
+      if (t.closest && t.closest('.dw-link')) close(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!isOpen()) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key !== 'Tab') return;
+      var f = focusables();
+      if (!f.length) return;
+      var a = f[0], z = f[f.length - 1];
+      if (!panel.contains(document.activeElement)) { e.preventDefault(); a.focus(); return; }
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
+    if (wide) {
+      var onWide = function () { if (wide.matches) close(false); };
+      if (wide.addEventListener) wide.addEventListener('change', onWide); else if (wide.addListener) wide.addListener(onWide);
+    }
+  }
+
+  // GA4 cookie notice (Consent Mode v2). Head sets the defaults; this stores the choice in localStorage.ns_consent.
+  var EU_TZ = /^Europe\//;
+  var EU_TZ_EXTRA = ['Atlantic/Canary', 'Atlantic/Madeira', 'Atlantic/Azores', 'Atlantic/Reykjavik'];
+  function looksEu() {
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    return EU_TZ.test(tz) || EU_TZ_EXTRA.indexOf(tz) !== -1;
+  }
+  function getConsent() { try { return localStorage.getItem('ns_consent'); } catch (e) { return null; } }
+  function sendConsent(granted) {
+    if (typeof window.gtag === 'function') window.gtag('consent', 'update', { analytics_storage: granted ? 'granted' : 'denied' });
+  }
+  var banner = null;
+  function sizeBanner() {
+    document.documentElement.style.setProperty('--cb-h', banner && !banner.hidden ? banner.offsetHeight + 'px' : '0px');
+  }
+  function hideBanner() {
+    if (!banner) return;
+    var hadFocus = banner.contains(document.activeElement);
+    banner.hidden = true;
+    sizeBanner();
+    if (hadFocus) { var m = document.getElementById('main'); if (m) { m.setAttribute('tabindex', '-1'); m.focus({ preventScroll: true }); } }
+  }
+  function showBanner(focus) {
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.className = 'cookie-bar';
+      banner.setAttribute('role', 'region');
+      banner.setAttribute('aria-label', 'Cookie notice');
+      banner.setAttribute('tabindex', '-1');
+      banner.innerHTML = '<p class="cb-text">We use Google Analytics cookies to count visits. No ads, no personal info. Accept or decline. <a href="/privacy/">Privacy</a></p>' +
+        '<div class="cb-btns"><button type="button" class="cb-btn" data-consent="granted">Accept</button><button type="button" class="cb-btn" data-consent="denied">Decline</button></div>';
+      banner.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('[data-consent]');
+        if (!b) return;
+        var v = b.getAttribute('data-consent');
+        try { localStorage.setItem('ns_consent', v); } catch (err) {}
+        sendConsent(v === 'granted');
+        hideBanner();
+      });
+      document.body.appendChild(banner);
+      window.addEventListener('resize', sizeBanner, { passive: true });
+    }
+    banner.hidden = false;
+    sizeBanner();
+    if (focus) banner.focus({ preventScroll: true });
+  }
+  function consent() {
+    if (!getConsent() && looksEu()) showBanner(false);
+    var reset = document.getElementById('ns-consent-reset');
+    if (reset) reset.addEventListener('click', function () {
+      try { localStorage.removeItem('ns_consent'); } catch (e) {}
+      sendConsent(false);
+      showBanner(true);
+    });
+  }
+
+  function init() { decorate(); headerSearch(); themeSwitch(); sideMenu(); consent(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

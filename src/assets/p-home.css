@@ -16,9 +16,19 @@
 .hm-search .hm-form:focus-within{box-shadow:0 0 0 3px #1E1E1E,8px 8px 0 #1E1E1E,0 0 0 9px #F6C945}
 .hm-search input{font-size:30px;font-weight:700;font-variation-settings:"opsz" 144,"SOFT" 100,"WONK" 1}
 .hm-search button[type="submit"]{min-height:54px;padding:0 24px}
-.hm-tries{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-html[data-theme="colorful"] .hm-tries .pill.on{background:var(--tint-yellow)}
-.hm-tries .pill:focus-visible{outline:3px solid #1E1E1E;outline-offset:3px}
+.hm-exl{margin:14px 0 0;color:var(--on-bg);font-weight:600}
+.hm-exl a{color:var(--on-bg);text-decoration-thickness:2px;text-underline-offset:3px}
+
+/* curve card header: "Babies per year" + the "Pick a name" segmented row that switches the panel below */
+.hm-cv-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-bottom:18px;margin-bottom:18px;border-bottom:2px dashed var(--dash)}
+.hm-cv-k{margin:0}
+.hm-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;min-width:0}
+.hm-pick-l{font:700 14px Inter,sans-serif;color:var(--text)}
+.hm-tries{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:26px;background:var(--surface-2);box-shadow:var(--outline-thin);min-width:0}
+.hm-pick-b{display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:44px;padding:0 18px;border-radius:999px;font:700 15px Inter,sans-serif;color:var(--text) !important;text-decoration:none;white-space:nowrap;cursor:pointer}
+.hm-pick-b:hover{background:var(--tint-yellow)}
+.hm-pick-b.on{background:var(--tint-ink);color:#FFF7E6 !important}
+.hm-pick-b:focus-visible{outline:3px solid var(--text);outline-offset:2px}
 
 /* popularity curve */
 .hm-curve{padding-top:44px}
@@ -126,7 +136,10 @@ a.hm-tile.d .hm-td{color:#D9D2C6}
   .hm-search .hm-form{min-height:60px;padding:0 6px 0 18px;box-shadow:0 0 0 3px #1E1E1E,6px 6px 0 #1E1E1E}
   .hm-search input{font-size:22px}
   .hm-search button[type="submit"]{min-height:48px;padding:0 18px}
-  .hm-tries .pill{min-height:44px}
+  .hm-cv-head{padding-bottom:14px;margin-bottom:14px}
+  .hm-pick,.hm-tries{width:100%}
+  .hm-tries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:24px}
+  .hm-pick-b{padding:0 6px;font-size:14px}
   .hm-curve{padding-top:32px !important}
   .hm-cv-card{padding:22px 20px 20px}
   .hm-cv-top{grid-template-columns:minmax(0,1fr);gap:16px}
@@ -317,3 +330,27 @@ html[data-theme="colorful"] .mk-sw{box-shadow:0 0 0 2px #1E1E1E}
   .mk-ctl .mk-sl{flex-wrap:wrap;row-gap:0}.mk-ctl .mk-sll{flex:1 0 100%}
 }
 @media (max-width:359px){.mk-r .mk-nm.name{font-size:19px !important}.mk-r{grid-template-columns:28px minmax(0,1fr) 44px 64px}}
+
+/* Ticker as a fixed bar at the bottom of the viewport (home only). --tk-h = its full height, safe area included,
+   so the side pull tab (style.css) can sit above it. main is lifted over the footer so the bar paints on top. */
+:root:has(.tk-bar){--tk-h:calc(56px + env(safe-area-inset-bottom,0px))}
+body:has(.tk-bar){padding-bottom:calc(var(--tk-h) + 16px) !important}
+body:has(.tk-bar) main{z-index:2}
+.tk.tk-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:0;margin:0 !important}
+.tk-bar .tk-in{height:var(--tk-h);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;border-radius:0;box-shadow:0 -1px 0 #D6CFC3,0 -4px 14px rgba(30,30,30,.08)}
+html[data-theme="colorful"] .tk-bar .tk-in{box-shadow:0 -3px 0 #1E1E1E}
+.tk-bar .tk-i{padding:0 18px}
+.tk-bar .tk-n{font-size:16px}
+.tk-bar .tk-b{margin-top:0}
+.tk-bar .tk-btn{margin:0 12px}
+@media (max-width:899px){
+  :root:has(.tk-bar){--tk-h:calc(52px + env(safe-area-inset-bottom,0px))}
+  .tk-bar .tk-in{height:var(--tk-h);border-radius:0}
+  .tk-bar .tk-i{padding:0 12px;grid-template-columns:auto 48px;column-gap:8px}
+  .tk-bar .sk{width:48px;height:17px}
+  .tk-bar .tk-n{font-size:14px}
+  .tk-bar .tk-c,.tk-bar .tk-b{font-size:12px}
+  .tk-bar .tk-btn{margin:0 6px;padding:0 12px;font-size:12px}
+}
+@media print{.tk.tk-bar{display:none !important}body:has(.tk-bar){padding-bottom:0 !important}}
+@media (max-width:399px){.hm-cv-name.big{font-size:min(72px,17vw) !important}}

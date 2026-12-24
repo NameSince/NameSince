@@ -54,7 +54,7 @@ ${terr}
 <div class="card ab-card ab-side">
 <h2 class="ser ab-h ab-hs">Who runs this site</h2>
 <p class="body">Independent site. Not affiliated with the Social Security Administration. Data: SSA baby names from Social Security card applications.</p>
-<p class="body">NameSince is a free, fast way to read the public data: no sign-up, no pop-ups. If you need the official figures, use <a href="${SSA}" rel="noopener">the SSA baby names page</a>.</p>
+<p class="body">NameSince is a free, fast way to read the public data: no sign-up, no accounts, no ads. If you need the official figures, use <a href="${SSA}" rel="noopener">the SSA baby names page</a>.</p>
 </div>
 </div>
 </div></section>`;
