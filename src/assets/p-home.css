@@ -363,7 +363,7 @@ html[data-theme="colorful"] .tk-bar .tk-in{box-shadow:0 -3px 0 #1E1E1E}
 @media (max-width:399px){.hm-cv-name.big{font-size:min(72px,17vw) !important}}
 
 /* boys vs girls teaser */
-.hm-bv{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;--bv-b:color-mix(in srgb,var(--boys-line,#E07B12) 85%,#1E1E1E);--bv-g:var(--girls-line,#D25C8C)}
+.hm-bv{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;--bv-b:#2F64C8;--bv-g:var(--girls-line,#D25C8C)}
 .hm-bv-n{display:flex;flex-wrap:wrap;gap:14px 32px;margin:16px 0 8px}
 .hm-bv-big{font-size:36px;font-weight:900;line-height:1;letter-spacing:-.02em}
 .hm-bv-dot{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
