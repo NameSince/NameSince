@@ -26,8 +26,9 @@ function short(n) {
 /* Inline, right after the curve card: open the remembered curve (#curve=<slug> wins over localStorage ns_curve)
    before first paint, so a reload or a shared link keeps the picked name. ticker.js stores new picks. */
 const CURVE_RESTORE = "(function(){try{var m=/(?:^|[#&])curve=([a-z0-9-]+)/.exec(location.hash),s=m?m[1]:localStorage.getItem('ns_curve');if(!s)return;var p=document.querySelector('.hm-tries [data-slug=\\''+s+'\\']');if(!p)return;var k=p.getAttribute('data-curve');document.querySelectorAll('.hm-tries [data-curve]').forEach(function(q){q.classList.toggle('on',q===p)});document.querySelectorAll('[data-curve-panel]').forEach(function(c){c.hidden=c.getAttribute('data-curve-panel')!==k})}catch(e){}})();";
-/* Inline, right after the chart of the day: remembered range (localStorage ns_mk.feat). */
-const FEAT_RESTORE = "(function(){try{var o=JSON.parse(localStorage.getItem('ns_mk')||'{}'),f=document.querySelector('.mk-feat');if(f&&/^r(10|30|a)$/.test(o.feat))f.setAttribute('data-range',o.feat)}catch(e){}})();";
+/* Inline, right after the chart of the hour: shows the countdown row before first paint (so it never shifts the card)
+   and restores the remembered range (localStorage ns_mk.feat). */
+const FEAT_RESTORE = "(function(){try{var f=document.querySelector('.mk-feat');if(!f)return;var t=f.querySelector('.mk-tm'),r=3600000-Date.now()%3600000,m=Math.floor(r/60000)%60,c=Math.floor(r/1000)%60;if(t&&window.fetch){t.querySelector('.mk-tmv').textContent=(m<10?'0':'')+m+':'+(c<10?'0':'')+c;t.hidden=false}var o=JSON.parse(localStorage.getItem('ns_mk')||'{}');if(/^r(10|30|a)$/.test(o.feat))f.setAttribute('data-range',o.feat)}catch(e){}})();";
 
 /* ---------- Name market (stock-style charts), computed at build time ---------- */
 const TRI = { u: '\u25B2', d: '\u25BC', z: '\u25A0', n: '\u25B2' };
@@ -145,10 +146,10 @@ function featuredCard(model, h, slug, sex, L, li, F0, k) {
   const label = `Babies named ${r.name} each year (${h.SEX[sex]}, as recorded by SSA). Peak in ${r.peakYear}. In ${L}, ${fmt(arr[li])} babies were born, ${ch.w}.`;
   return `<div class="s6 card mk-feat mk-scope" data-range="ra" data-k="${k}" aria-labelledby="mk-fh">
 <div class="mk-ft">
-<div class="mk-fl"><div class="hm-k">Chart of the day</div><h2 class="ser mk-fn" id="mk-fh"><a href="${h.esc(h.nameHref(model, slug))}">${h.esc(r.name)}</a></h2><div class="small mk-fs">#1 name for ${h.SEX[sex]} in ${L}</div></div>
+<div class="mk-fl"><div class="hm-k">Chart of the hour</div><h2 class="ser mk-fn" id="mk-fh"><a href="${h.esc(h.nameHref(model, slug))}">${h.esc(r.name)}</a></h2><div class="small mk-fs" data-f="s">#1 name for ${h.SEX[sex]} in ${L}</div><div class="small mk-tm" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.5V8l2.5 1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span aria-hidden="true">New name in <span class="mk-tmv">--:--</span></span><span class="sm-sr">A new name every hour.</span></div></div>
 <div class="mk-fq"><div class="ser mk-fv" data-f="v">${fmt(arr[li])}</div><div class="mk-c ${ch.c}" data-f="c">${ch.t}</div><div class="small mk-fy" data-f="y">babies in ${L}, rank #${fmt(rk)}</div></div>
 </div>
-<div class="mk-bar">${rangeGroup('ra', `Chart range for ${h.esc(r.name)}`)}<span class="small mk-src">${h.SEX[sex][0].toUpperCase() + h.SEX[sex].slice(1)}, as recorded by SSA</span></div>
+<div class="mk-bar">${rangeGroup('ra', `Chart range for ${h.esc(r.name)}`)}<span class="small mk-src" data-f="src">${h.SEX[sex][0].toUpperCase() + h.SEX[sex].slice(1)}, as recorded by SSA</span></div>
 <div class="mk-fc" role="img" aria-label="${h.esc(label)}">${layers}<span class="mk-cur" hidden><span></span></span></div>
 ${slider('mk-y1', F0, L, 'Slide to a year')}
 </div>`;
@@ -178,6 +179,55 @@ function boardRow(model, h, slug, sex, L, li, rank, k, extra = '') {
   const label = `${r.name}, ${h.fmt(arr[li])} babies in ${L}, ${ch.w}`;
   const aria = `${rank}. ${r.name}: ${h.fmt(arr[li])} babies were born in ${L}, ${ch.w}`;
   return `<a class="row mk-r" href="${h.esc(h.nameHref(model, slug))}"${k >= 0 ? ` data-k="${k}"` : ''} aria-label="${h.esc(aria)}"><span class="rk" data-f="r">${rank}</span><span class="ser name mk-nm">${h.esc(r.name)}</span>${spark(arr, li, label, h.esc)}<span class="mk-v" data-f="v">${h.fmt(arr[li])}</span><span class="mk-c ${ch.c}" data-f="c">${extra || ch.t}</span></a>`;
+}
+
+
+/* ---------- Chart of the hour: pool of names fetched by ticker.js (data/hour-pool.json) ---------- */
+const POOL_PER_SEX = 180;
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+
+/** Deterministic pool: names with a page and at least 40 years in the top 1,000 for their main sex, picked
+    round-robin across peak eras (old favorites to recent risers), girls and boys alternating (even index girls).
+    Entry: [slug, name, 0 girls | 1 boys, first year index, per-year counts delta encoded, rank in the latest year]. */
+function hourPool(model, F0, li) {
+  const cuts = [1920, 1950, 1980, 2005].map((y) => y - F0);
+  const buckets = { F: [[], [], [], [], []], M: [[], [], [], [], []] };
+  for (const slug of [...model.pageSlugs].sort()) {
+    const r = model.names.get(slug);
+    if (!r) continue;
+    const sex = (r.totalF || 0) >= (r.totalM || 0) ? 'F' : 'M';
+    const a = r[sex], rk = r.rank?.[sex];
+    if (!a || !rk) continue;
+    let yrs = 0, pk = 0;
+    for (let i = 0; i < a.length; i++) { if (rk[i] >= 1 && rk[i] <= 1000) yrs++; if (a[i] > a[pk]) pk = i; }
+    if (yrs < 40) continue;
+    let era = 0;
+    while (era < cuts.length && pk >= cuts[era]) era++;
+    buckets[sex][era].push({ slug, r, a, rk, tot: sex === 'F' ? r.totalF : r.totalM });
+  }
+  const pick = (sex) => {
+    const bs = buckets[sex].map((b) => b.sort((x, y) => y.tot - x.tot || (x.slug < y.slug ? -1 : 1)));
+    const out = [];
+    for (let k = 0; out.length < POOL_PER_SEX && bs.some((b) => b.length > k); k++) {
+      for (const b of bs) if (b[k] && out.length < POOL_PER_SEX) out.push(b[k]);
+    }
+    return out;
+  };
+  const F = pick('F'), M = pick('M'), n = Math.min(F.length, M.length);
+  const list = [];
+  for (let i = 0; i < n; i++) list.push([F[i], 0], [M[i], 1]);
+  const N = list.length;
+  let S = Math.round(N * 0.618) | 1;
+  while (gcd(S, N) !== 1) S += 2;
+  const rows = list.map(([e, x]) => {
+    let s = 0;
+    while (s < li && !e.a[s]) s++;
+    const c = [];
+    let p = 0;
+    for (let i = s; i <= li; i++) { c.push(e.a[i] - p); p = e.a[i]; }
+    return [e.slug, e.r.name, x, s, c, e.rk[li] || 0];
+  });
+  return { N, S, json: JSON.stringify({ o: F0, s: S, n: rows }) };
 }
 
 export function render(model, h) {
@@ -417,5 +467,7 @@ ${fact(h.fmt(latestPairs), `name and sex pairs recorded in ${L}`)}
     body,
     scripts: ['/assets/search.js', '/assets/birthday.js', '/assets/ticker.js'],
   });
-  return [{ path: 'index.html', url: '/', html, lastmod: model.dataDate }];
+  const hp = hourPool(model, F0, li);
+  return [{ path: 'index.html', url: '/', html, lastmod: model.dataDate },
+    { path: 'data/hour-pool.json', html: hp.json, sitemap: false }];
 }

@@ -1,5 +1,6 @@
 /* Home "name market": (a) ticker tape loop with Pause, (b) chart range buttons (10Y / 30Y / ALL),
-   (c) year sliders that move a marker on the chart of the day and set the top 10 board to that year.
+   (c) year sliders that move a marker on the chart of the hour and set the top 10 board to that year,
+   (e) chart of the hour: a name from /data/hour-pool.json picked by the UTC hour, with a countdown and an in-place swap.
    Data: <script id="mk-data"> (per-year counts and ranks, delta encoded base 36) from scripts/lib/pages/home.mjs. */
 (function () {
   'use strict';
@@ -68,7 +69,7 @@
       q.setAttribute('aria-pressed', q.getAttribute('data-r') === r ? 'true' : 'false');
     });
   }
-  var market = { year: 0, update: function () {} };
+  var market = { year: 0, update: function () {}, feat: null };
   /* remembered choices: localStorage ns_mk = { feat, board, year } */
   function prefs() { try { return JSON.parse(localStorage.getItem('ns_mk') || '{}') || {}; } catch (e) { return {}; } }
   function savePref(key, val) { try { var o = prefs(); o[key] = val; localStorage.setItem('ns_mk', JSON.stringify(o)); } catch (e) { /* private mode */ } }
@@ -117,7 +118,12 @@
       if (!cache[k]) { var d = data[k]; cache[k] = { m: d.m, x: d.x, o: d.o, c: decode(d.c), r: decode(d.r) }; }
       return cache[k];
     }
-    function at(k, y) { var d = get(k), i = y - d.o; return i >= 0 && i < d.c.length ? { v: d.c[i], r: d.r[i] } : { v: 0, r: 0 }; }
+    function atD(d, y) {
+      var i = y - d.o;
+      if (i < 0 || i >= d.c.length) return { v: 0, r: 0 };
+      return { v: d.c[i], r: d.r ? d.r[i] : (i === d.c.length - 1 ? d.lr : 0) };
+    }
+    function at(k, y) { return atD(get(k), y); }
     var latest = +inputs[0].max;
     var feat = document.querySelector('.mk-feat');
     var rows = document.querySelectorAll('.mk-board .mk-r[data-k]');
@@ -145,10 +151,11 @@
       each(document.querySelectorAll('.mk-board [data-f="pl"]'), function (n) { n.textContent = 'vs ' + (y - 1); });
       var sentence = 'Showing ' + y + '.';
       if (feat) {
-        var k = +feat.getAttribute('data-k'), d = get(k), a = at(k, y), b = at(k, y - 1), ch = changeOf(a.v, b.v, y - 1);
+        var d = market.feat || get(+feat.getAttribute('data-k')), a = atD(d, y), b = atD(d, y - 1), ch = changeOf(a.v, b.v, y - 1);
+        var rankKnown = !!d.r || y === latest;
         feat.querySelector('[data-f="v"]').textContent = a.v ? fmt(a.v) : 'None';
         setChange(feat.querySelector('[data-f="c"]'), ch);
-        feat.querySelector('[data-f="y"]').textContent = 'babies in ' + y + ', ' + (a.r ? 'rank #' + fmt(a.r) : 'not ranked');
+        feat.querySelector('[data-f="y"]').textContent = 'babies in ' + y + (rankKnown ? ', ' + (a.r ? 'rank #' + fmt(a.r) : 'not ranked') : '');
         var ly = feat.querySelector('.mk-ly.' + feat.getAttribute('data-range'));
         if (!keepRange && ly && y < +ly.getAttribute('data-s')) { setRange(feat, 'ra'); savePref('feat', 'ra'); ly = feat.querySelector('.mk-ly.ra'); }
         var mark = feat.querySelector('.mk-cur');
@@ -161,7 +168,7 @@
           mark.firstChild.style.top = top + '%';
           mark.hidden = y === latest || !inside;
         }
-        sentence = y + '. ' + d.m + ': ' + babies(a.v) + ', ' + rankWords(a.r, d.x) + ', ' + ch.w + '. The top 10 board shows ' + y + '.';
+        sentence = y + '. ' + d.m + ': ' + babies(a.v) + ', ' + (rankKnown ? rankWords(a.r, d.x) + ', ' : '') + ch.w + '. The top 10 board shows ' + y + '.';
       }
       if (live && !quiet) {
         clearTimeout(liveT);
@@ -193,6 +200,90 @@
     });
   }
 
-  function init() { ticker(); ranges(); sliders(); curvePick(); }
+  /* ---------- (e) chart of the hour ---------- */
+  var RANGES = [[10, 'r10'], [30, 'r30'], [0, 'ra']];
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rd(v) { return Math.round(v * 10) / 10; }
+  /* Same layers as featuredCard() in home.mjs: one per range, peak and low tags, axis years. */
+  function layersHtml(arr, F0) {
+    var li = arr.length - 1, H = 100, PT = 24, PB = 14;
+    return RANGES.map(function (R) {
+      var n = R[0], s = 0, e = li;
+      if (n) s = Math.max(0, li - n); else { while (s < li && !arr[s]) s++; }
+      var cnt = e - s + 1, idx = [], k;
+      if (cnt <= 200) for (k = s; k <= e; k++) idx.push(k);
+      else for (k = 0; k < 200; k++) idx.push(s + Math.round((k * (cnt - 1)) / 199));
+      var mn = Infinity, mx = -Infinity;
+      for (k = s; k <= e; k++) { if (arr[k] < mn) mn = arr[k]; if (arr[k] > mx) mx = arr[k]; }
+      var X = function (i) { return e === s ? 500 : ((i - s) / (e - s)) * 1000; };
+      var Yv = function (v) { return mx === mn ? PT + (H - PT - PB) / 2 : PT + (1 - (v - mn) / (mx - mn)) * (H - PT - PB); };
+      var line = 'M' + idx.map(function (i) { return rd(X(i)) + ' ' + rd(Yv(arr[i])); }).join(' ');
+      var dir = arr[e] >= arr[s] ? 'u' : 'd', pk = s, lo = -1;
+      for (k = s; k <= e; k++) { if (arr[k] > arr[pk]) pk = k; if (arr[k] > 0 && (lo < 0 || arr[k] < arr[lo])) lo = k; }
+      var pos = function (i) { return 'left:' + rd(X(i) / 10) + '%;top:' + rd(Yv(arr[i])) + '%'; };
+      var side = function (i) { var x = X(i) / 10; return x > 82 ? ' rt' : x < 18 ? ' lt' : ''; };
+      var lowTag = lo >= 0 && lo !== pk && mx !== mn
+        ? '<span class="mk-dot lo" style="' + pos(lo) + '"></span><span class="mk-tag lo' + side(lo) + '" style="' + pos(lo) + '">Low ' + (F0 + lo) + ': ' + fmt(arr[lo]) + '</span>' : '';
+      return '<div class="mk-ly ' + R[1] + ' ' + dir + '" data-s="' + (F0 + s) + '" data-e="' + (F0 + e) + '" data-mn="' + mn + '" data-mx="' + mx + '">'
+        + '<svg viewBox="0 0 1000 ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="' + line + ' L1000 ' + H + ' L0 ' + H + 'Z"/><path class="ln" d="' + line + '"/></svg>'
+        + '<span class="mk-dot pk" style="' + pos(pk) + '"></span><span class="mk-tag pk' + side(pk) + '" style="' + pos(pk) + '">Peak ' + (F0 + pk) + ': ' + fmt(arr[pk]) + '</span>' + lowTag
+        + '<span class="mk-dot now" style="' + pos(e) + '"></span>'
+        + '<span class="mk-ax l">' + (F0 + s) + '</span><span class="mk-ax r">' + (F0 + e) + '</span></div>';
+    }).join('');
+  }
+  function hourly() {
+    var feat = document.querySelector('.mk-feat');
+    var tm = feat && feat.querySelector('.mk-tm'), val = tm && tm.querySelector('.mk-tmv');
+    if (!tm || !val || !window.fetch) return;
+    var pool = null, shown = -1, timer = 0;
+    function show(h) {
+      var N = pool.n.length, e = pool.n[(h * pool.s) % N];
+      if (!e) return;
+      var F0 = pool.o, arr = [], i, p = 0;
+      for (i = 0; i < e[3]; i++) arr.push(0);
+      for (i = 0; i < e[4].length; i++) { p += e[4][i]; arr.push(p); }
+      var L = F0 + arr.length - 1, sexw = e[2] ? 'boys' : 'girls', name = e[1], lr = e[5];
+      var pk = 0;
+      for (i = 0; i < arr.length; i++) if (arr[i] > arr[pk]) pk = i;
+      var a = feat.querySelector('#mk-fh a');
+      if (a) { a.textContent = name; a.href = '/name/' + e[0] + '/'; }
+      var sub = feat.querySelector('[data-f="s"]');
+      if (sub) sub.textContent = lr ? '#' + fmt(lr) + ' name for ' + sexw + ' in ' + L : 'Peak year for ' + sexw + ': ' + (F0 + pk);
+      var src = feat.querySelector('[data-f="src"]');
+      if (src) src.textContent = (e[2] ? 'Boys' : 'Girls') + ', as recorded by SSA';
+      var rg = feat.querySelector('.mk-rng');
+      if (rg) rg.setAttribute('aria-label', 'Chart range for ' + name);
+      var fc = feat.querySelector('.mk-fc'), cur = fc && fc.querySelector('.mk-cur');
+      if (fc) {
+        Array.prototype.slice.call(fc.querySelectorAll('.mk-ly')).forEach(function (n) { n.parentNode.removeChild(n); });
+        if (cur) cur.insertAdjacentHTML('beforebegin', layersHtml(arr, F0)); else fc.insertAdjacentHTML('afterbegin', layersHtml(arr, F0));
+        var ch = changeOf(arr[arr.length - 1], arr[arr.length - 2] || 0, L - 1);
+        fc.setAttribute('aria-label', 'Babies named ' + name + ' each year (' + sexw + ', as recorded by SSA). Peak in ' + (F0 + pk) + '. In ' + L + ', '
+          + (arr[arr.length - 1] ? fmt(arr[arr.length - 1]) + ' babies were born' : 'fewer than 5 babies or none were recorded') + ', ' + ch.w + '.');
+      }
+      market.feat = { m: name, x: sexw, o: F0 + e[3], c: arr.slice(e[3]), r: null, lr: lr };
+      shown = h;
+      if (market.year) market.update(market.year, true);
+    }
+    function tick() {
+      clearTimeout(timer);
+      var now = Date.now(), rem = 3600000 - now % 3600000, sec = Math.floor(rem / 1000) % 3600, m = Math.floor(sec / 60), c = sec % 60;
+      val.textContent = (m < 10 ? '0' : '') + m + ':' + (c < 10 ? '0' : '') + c;
+      if (pool && Math.floor(now / 3600000) !== shown) show(Math.floor(now / 3600000));
+      if (!document.hidden) timer = setTimeout(tick, (rem % 1000 || 1000) + 15);
+    }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else tick(); });
+    tm.hidden = false;
+    tick();
+    function load() {
+      fetch('/data/hour-pool.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (p) { if (!p || !p.n || !p.n.length || !p.s) throw new Error('empty'); pool = p; tick(); })
+        .catch(function () { clearTimeout(timer); tm.hidden = true; });
+    }
+    var later = function () { if (window.requestIdleCallback) requestIdleCallback(load, { timeout: 1500 }); else setTimeout(load, 200); };
+    if (document.readyState === 'complete') later(); else window.addEventListener('load', later);
+  }
+
+  function init() { ticker(); ranges(); sliders(); curvePick(); hourly(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

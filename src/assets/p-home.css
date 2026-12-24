@@ -230,13 +230,26 @@ html[data-theme="colorful"] .tk-btn{background:#F6C945;box-shadow:none;color:#1E
 
 /* chart of the day (hero, right) */
 .mk-feat{padding:24px 26px 18px;display:flex;flex-direction:column;gap:12px;min-width:0;align-self:stretch}
+/* The hourly name changes, so the card height must never depend on its text: in a narrow card the numbers
+   always sit under the name (stacked), in a wide one always beside it. */
+.mk-feat{container-type:inline-size}
+@container (max-width:560px){
+  .mk-fl{flex:1 1 100%}
+  .mk-fq{flex:1 1 100%;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}
+  .mk-feat .mk-fq .mk-c{margin-top:0}
+  .mk-fy{flex:1 1 100%}
+}
 .mk-ft{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .mk-fn{margin:6px 0 0;font-size:46px;font-weight:900;line-height:1;letter-spacing:-.02em}
 .mk-fn a{color:var(--text);text-decoration:none}.mk-fn a:hover{text-decoration:underline}
 .mk-fs,.mk-fy,.mk-src{color:var(--muted)}
+.mk-tm{display:flex;align-items:center;gap:6px;margin-top:6px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mk-tm[hidden]{display:none}
+.mk-tm svg{flex:none}
+.mk-tmv{display:inline-block;min-width:5ch;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
 .mk-fq{text-align:right}
 .mk-fv{font-size:40px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
-.mk-feat .mk-c{font-size:16px;display:block;margin-top:4px}
+.mk-feat .mk-c{font-size:16px;display:block;margin-top:4px;line-height:20px;height:20px}
 .mk-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .mk-fc{position:relative;height:230px;margin:4px 0 26px;border-bottom:1px solid var(--track)}
 .mk-ly{position:absolute;inset:0;display:none}
