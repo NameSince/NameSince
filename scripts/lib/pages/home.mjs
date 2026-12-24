@@ -1,17 +1,8 @@
 // Home page (§5), redesign v2: painted hero with the big search, a popularity curve, the state cartogram,
 // top 10 of the latest year, fastest risers + birthday counter, "born the same year as you", explore tiles
 // and quick facts. Page CSS: /assets/p-home.css (+ /assets/p-statemap.css for the cartogram).
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { stateMapSection } from '../statemap.mjs';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const assets = path.resolve(here, '../../../src/assets');
-
-const SUN = '<svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="11" fill="#F39A2B" stroke="#1E1E1E" stroke-width="2.5"/><g stroke="#E84B3A" stroke-width="3" stroke-linecap="round"><path d="M18 1v4M18 31v4M1 18h4M31 18h4"/></g><circle cx="14.5" cy="16.5" r="1.6" fill="#1E1E1E"/><circle cx="21.5" cy="16.5" r="1.6" fill="#1E1E1E"/><path d="M15 22q3 2 6 0" stroke="#1E1E1E" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-const MOON = '<svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><path d="M24 4a14 14 0 1 0 8 26A11 11 0 1 1 24 4z" fill="#F7BFD6" stroke="#1E1E1E" stroke-width="2.5" stroke-linejoin="round"/><circle cx="21" cy="17" r="1.6" fill="#1E1E1E"/><path d="M20 23q3 2 6 0" stroke="#D8482F" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-const SPARK = (cls) => `<svg class="hm-spark ${cls}" aria-hidden="true" viewBox="0 0 34 34"><path d="M17 0c1 9 4 14 17 17-13 3-16 8-17 17-1-9-4-14-17-17 13-3 16-8 17-17z"/></svg>`;
 
 function risers(model, sex, li, n = 10) {
   if (li < 1) return [];
@@ -31,9 +22,162 @@ function short(n) {
   return Math.round(n).toLocaleString('en-US');
 }
 
-function heroImage() {
-  for (const f of ['hero.webp', 'hero.jpg', 'hero.png']) if (fs.existsSync(path.join(assets, f))) return '/assets/' + f;
-  return null;
+
+/* Inline, right after the curve card: open the remembered curve (#curve=<slug> wins over localStorage ns_curve)
+   before first paint, so a reload or a shared link keeps the picked name. ticker.js stores new picks. */
+const CURVE_RESTORE = "(function(){try{var m=/(?:^|[#&])curve=([a-z0-9-]+)/.exec(location.hash),s=m?m[1]:localStorage.getItem('ns_curve');if(!s)return;var p=document.querySelector('.hm-tries [data-slug=\\''+s+'\\']');if(!p)return;var k=p.getAttribute('data-curve');document.querySelectorAll('.hm-tries [data-curve]').forEach(function(q){q.classList.toggle('on',q===p)});document.querySelectorAll('[data-curve-panel]').forEach(function(c){c.hidden=c.getAttribute('data-curve-panel')!==k})}catch(e){}})();";
+/* Inline, right after the chart of the day: remembered range (localStorage ns_mk.feat). */
+const FEAT_RESTORE = "(function(){try{var o=JSON.parse(localStorage.getItem('ns_mk')||'{}'),f=document.querySelector('.mk-feat');if(f&&/^r(10|30|a)$/.test(o.feat))f.setAttribute('data-range',o.feat)}catch(e){}})();";
+
+/* ---------- Name market (stock-style charts), computed at build time ---------- */
+const TRI = { u: '\u25B2', d: '\u25BC', z: '\u25A0', n: '\u25B2' };
+const RANGES = [[10, 'r10', '10Y'], [30, 'r30', '30Y'], [0, 'ra', 'ALL']];
+const r1 = (v) => Math.round(v * 10) / 10;
+
+/** Change from prev to now: class, short text (triangle + signed percent) and words for labels. */
+function change(now, prev, prevYear, fmt) {
+  if (!prev && !now) return { c: 'z', t: `${TRI.z} 0%`, w: `none recorded in ${prevYear} either` };
+  if (!prev) return { c: 'n', t: `${TRI.n} New`, w: `not listed in ${prevYear}` };
+  const p = ((now - prev) / prev) * 100;
+  if (now === prev) return { c: 'z', t: `${TRI.z} 0.0%`, w: `unchanged from ${prevYear}` };
+  const a = Math.abs(p) >= 1000 ? fmt(Math.round(Math.abs(p))) : Math.abs(p).toFixed(1);
+  return now > prev
+    ? { c: 'u', t: `${TRI.u} +${a}%`, w: `up ${a}% from ${prevYear}` }
+    : { c: 'd', t: `${TRI.d} -${a}%`, w: `down ${a}% from ${prevYear}` };
+}
+
+/** [start, end] year indexes for a range (0 = all years since the first recorded one). */
+function span(arr, n, li) {
+  if (n) return [Math.max(0, li - n), li];
+  let s = 0;
+  while (s < li && !arr[s]) s++;
+  return [s, li];
+}
+
+/** Evenly sampled points (always keeps first and last). */
+function sample(arr, s, e, max) {
+  const n = e - s + 1, out = [];
+  if (n <= max) { for (let i = s; i <= e; i++) out.push(i); return out; }
+  for (let k = 0; k < max; k++) out.push(s + Math.round((k * (n - 1)) / (max - 1)));
+  return out;
+}
+
+/** Path coordinates in a W x H box, min-max scaled with padding (top pt, bottom pb). */
+function coords(arr, idx, s, e, W, H, pt, pb, dec = 0) {
+  let mn = Infinity, mx = -Infinity;
+  for (let i = s; i <= e; i++) { if (arr[i] < mn) mn = arr[i]; if (arr[i] > mx) mx = arr[i]; }
+  const f = 10 ** dec, rd = (v) => Math.round(v * f) / f;
+  const X = (i) => (e === s ? W / 2 : ((i - s) / (e - s)) * W);
+  const Yv = (v) => (mx === mn ? pt + (H - pt - pb) / 2 : pt + (1 - (v - mn) / (mx - mn)) * (H - pt - pb));
+  const pts = idx.map((i) => [rd(X(i)), rd(Yv(arr[i]))]);
+  return { pts, mn, mx, X, Yv, rd };
+}
+
+/** Small inline sparkline: one <g> per range (CSS shows the chosen one), latest point dotted. */
+function spark(arr, li, label, esc, ranges = RANGES) {
+  const W = 100, H = 28;
+  const gs = ranges.map(([n, cls]) => {
+    const [s, e] = span(arr, n, li);
+    const { pts } = coords(arr, sample(arr, s, e, n === 10 ? 11 : n === 30 ? 16 : 22), s, e, W, H, 2, 2);
+    const dir = arr[e] >= arr[s] ? 'u' : 'd';
+    const [lx, ly] = pts[pts.length - 1];
+    return `<g class="${cls} ${dir}"><path d="M${pts.map((p) => p.join(' ')).join(' ')}"/><circle cx="${lx}" cy="${ly}" r="3"/></g>`;
+  }).join('');
+  return `<svg class="sk" viewBox="-4 -4 108 36" role="img" aria-label="${esc(label)}">${gs}</svg>`;
+}
+
+/** Ticker tape: the top names of the latest year, girls and boys alternating. JS clones it for the loop. */
+function tickerSection(model, h, L, li, n = 12) {
+  const items = [];
+  for (let k = 0; k < n; k++) for (const sex of ['F', 'M']) {
+    const slug = model.ranked[sex][li][k];
+    if (slug) items.push([slug, sex, k + 1]);
+  }
+  const lis = items.map(([slug, sex, rk]) => {
+    const r = model.names.get(slug), arr = r[sex];
+    const ch = change(arr[li], arr[li - 1], L - 1, h.fmt);
+    const sexw = h.SEX[sex];
+    const label = `${r.name}, number ${rk} for ${sexw}: ${h.fmt(arr[li])} babies were born in ${L}, ${ch.w}`;
+    return `<li><a class="tk-i" href="${h.esc(h.nameHref(model, slug))}" aria-label="${h.esc(label)}"><span class="tk-a"><span class="ser tk-n">${h.esc(r.name)}</span><span class="tk-c ${ch.c}">${ch.t}</span></span><span class="tk-b">${h.fmt(arr[li])} <span class="tk-x">${sex === 'F' ? 'Girls' : 'Boys'} #${rk}</span></span>${spark(arr, li, label, h.esc, [RANGES[1]])}</a></li>`;
+  }).join('');
+  return `<section class="tk" aria-label="Name ticker: top names of ${L} with the change from ${L - 1}">
+<div class="tk-in"><div class="tk-lab" aria-hidden="true">${L}<br>vs ${L - 1}</div>
+<div class="tk-vp" id="tk-vp"><ul class="tk-tr" id="tk-tr">${lis}</ul></div>
+<button type="button" class="tk-btn" id="tk-btn" hidden>Pause</button></div>
+</section>`;
+}
+
+/** Range buttons (shown by ticker.js; without JS the default range stays). */
+function rangeGroup(def, label) {
+  return `<div class="mk-rng" role="group" aria-label="${label}" hidden>${RANGES.map(([, cls, t]) => `<button type="button" data-r="${cls}" aria-pressed="${cls === def}">${t}</button>`).join('')}</div>`;
+}
+
+/** Year slider (synced across the page by ticker.js). */
+function slider(id, F0, L, label) {
+  return `<div class="mk-sl"><label for="${id}" class="mk-sll">${label}</label><input type="range" id="${id}" class="mk-yr" min="${F0}" max="${L}" step="1" value="${L}" data-yr><output for="${id}" class="ser mk-out">${L}</output></div>`;
+}
+
+/** Large stock-style area chart for one name: one layer per range, HTML labels over a stretched SVG. */
+function featuredCard(model, h, slug, sex, L, li, F0, k) {
+  const r = model.names.get(slug), arr = r[sex];
+  const H = 100, PT = 24, PB = 14;
+  const fmt = h.fmt;
+  const layers = RANGES.map(([n, cls]) => {
+    const [s, e] = span(arr, n, li);
+    const idx = sample(arr, s, e, 200);
+    const { pts, mn, mx, X, Yv, rd } = coords(arr, idx, s, e, 1000, H, PT, PB, 1);
+    const line = 'M' + pts.map((p) => p.join(' ')).join(' ');
+    const dir = arr[e] >= arr[s] ? 'u' : 'd';
+    let pk = s, lo = -1;
+    for (let i = s; i <= e; i++) { if (arr[i] > arr[pk]) pk = i; if (arr[i] > 0 && (lo < 0 || arr[i] < arr[lo])) lo = i; }
+    const pos = (i) => `left:${rd(X(i) / 10)}%;top:${rd(Yv(arr[i]))}%`;
+    const side = (i) => { const x = X(i) / 10; return x > 82 ? ' rt' : x < 18 ? ' lt' : ''; };
+    const lowTag = lo >= 0 && lo !== pk && mx !== mn
+      ? `<span class="mk-dot lo" style="${pos(lo)}"></span><span class="mk-tag lo${side(lo)}" style="${pos(lo)}">Low ${F0 + lo}: ${fmt(arr[lo])}</span>` : '';
+    return `<div class="mk-ly ${cls} ${dir}" data-s="${F0 + s}" data-e="${F0 + e}" data-mn="${mn}" data-mx="${mx}">
+<svg viewBox="0 0 1000 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="${line} L1000 ${H} L0 ${H}Z"/><path class="ln" d="${line}"/></svg>
+<span class="mk-dot pk" style="${pos(pk)}"></span><span class="mk-tag pk${side(pk)}" style="${pos(pk)}">Peak ${F0 + pk}: ${fmt(arr[pk])}</span>${lowTag}
+<span class="mk-dot now" style="${pos(e)}"></span>
+<span class="mk-ax l">${F0 + s}</span><span class="mk-ax r">${F0 + e}</span></div>`;
+  }).join('');
+  const ch = change(arr[li], arr[li - 1], L - 1, fmt);
+  const rk = r.rank?.[sex]?.[li] || 1;
+  const label = `Babies named ${r.name} each year (${h.SEX[sex]}, as recorded by SSA). Peak in ${r.peakYear}. In ${L}, ${fmt(arr[li])} babies were born, ${ch.w}.`;
+  return `<div class="s6 card mk-feat mk-scope" data-range="ra" data-k="${k}" aria-labelledby="mk-fh">
+<div class="mk-ft">
+<div class="mk-fl"><div class="hm-k">Chart of the day</div><h2 class="ser mk-fn" id="mk-fh"><a href="${h.esc(h.nameHref(model, slug))}">${h.esc(r.name)}</a></h2><div class="small mk-fs">#1 name for ${h.SEX[sex]} in ${L}</div></div>
+<div class="mk-fq"><div class="ser mk-fv" data-f="v">${fmt(arr[li])}</div><div class="mk-c ${ch.c}" data-f="c">${ch.t}</div><div class="small mk-fy" data-f="y">babies in ${L}, rank #${fmt(rk)}</div></div>
+</div>
+<div class="mk-bar">${rangeGroup('ra', `Chart range for ${h.esc(r.name)}`)}<span class="small mk-src">${h.SEX[sex][0].toUpperCase() + h.SEX[sex].slice(1)}, as recorded by SSA</span></div>
+<div class="mk-fc" role="img" aria-label="${h.esc(label)}">${layers}<span class="mk-cur" hidden><span></span></span></div>
+${slider('mk-y1', F0, L, 'Slide to a year')}
+</div>`;
+}
+
+/** Compact per-year counts and ranks (delta, base 36) for the names on the board, read by ticker.js. */
+function marketData(model, list, F0) {
+  const n = list.map(([slug, sex]) => {
+    const r = model.names.get(slug), a = r[sex], rk = r.rank?.[sex];
+    let s = 0;
+    while (s < a.length - 1 && !a[s]) s++;
+    const c = [], q = [];
+    let pc = 0, pq = 0;  // delta encoded: each value minus the one before, base 36
+    for (let i = s; i < a.length; i++) {
+      const v = a[i], w = rk ? rk[i] : 0;
+      c.push((v - pc).toString(36)); q.push((w - pq).toString(36)); pc = v; pq = w;
+    }
+    return { m: r.name, x: sex === 'F' ? 'girls' : 'boys', o: F0 + s, c: c.join(','), r: q.join(',') };
+  });
+  return `<script type="application/json" id="mk-data">${JSON.stringify({ n }).replace(/</g, '\\u003c')}</script>`;
+}
+
+/** One stock-board row (rank, name, sparkline, babies, change). data-k points into mk-data. */
+function boardRow(model, h, slug, sex, L, li, rank, k, extra = '') {
+  const r = model.names.get(slug), arr = r[sex];
+  const ch = change(arr[li], arr[li - 1], L - 1, h.fmt);
+  const label = `${r.name}, ${h.fmt(arr[li])} babies in ${L}, ${ch.w}`;
+  const aria = `${rank}. ${r.name}: ${h.fmt(arr[li])} babies were born in ${L}, ${ch.w}`;
+  return `<a class="row mk-r" href="${h.esc(h.nameHref(model, slug))}"${k >= 0 ? ` data-k="${k}"` : ''} aria-label="${h.esc(aria)}"><span class="rk" data-f="r">${rank}</span><span class="ser name mk-nm">${h.esc(r.name)}</span>${spark(arr, li, label, h.esc)}<span class="mk-v" data-f="v">${h.fmt(arr[li])}</span><span class="mk-c ${ch.c}" data-f="c">${extra || ch.t}</span></a>`;
 }
 
 export function render(model, h) {
@@ -46,10 +190,10 @@ export function render(model, h) {
   const f1 = model.ranked.F[li][0], m1 = model.ranked.M[li][0];
 
   // ---------- hero ----------
-  const img = heroImage();
-  const figure = img
-    ? `<figure class="hm-fig"><img src="${img}" width="1600" height="900" alt="Gouache painting of a radiant sun and a crescent moon with faces, chasing each other across a blue sky" fetchpriority="high" decoding="async"></figure>`
-    : `<figure class="hm-fig hm-fig-empty" aria-hidden="true"><span class="hm-fsun">${SUN}</span><span class="hm-fmoon">${MOON}</span></figure>`;
+  // Board list (top 10 girls then top 10 boys); the featured chart is the bigger of the two #1 names.
+  const board = [...model.ranked.F[li].slice(0, 10).map((x) => [x, 'F']), ...model.ranked.M[li].slice(0, 10).map((x) => [x, 'M'])];
+  const featM = cnt(m1, 'M') > cnt(f1, 'F');
+  const figure = featuredCard(model, h, featM ? m1 : f1, featM ? 'M' : 'F', L, li, F0, featM ? board.findIndex(([, sx]) => sx === 'M') : 0);
 
   // Curve names: this year's #1 girl and boy, then classics with an old peak.
   const curveSlugs = [];
@@ -58,10 +202,9 @@ export function render(model, h) {
   }
 
   const tries = curveSlugs.map((s, i) =>
-    `<a class="pill${i === 0 ? ' on' : ''}" href="${href(s)}" data-curve="${i}">${h.esc(rec(s).name)}</a>`).join('');
+    `<a class="pill${i === 0 ? ' on' : ''}" href="${href(s)}" data-curve="${i}" data-slug="${h.esc(s)}">${h.esc(rec(s).name)}</a>`).join('');
 
   const hero = `<section class="sec g12 hm-hero" aria-labelledby="hm-h1">
-${SPARK('sp1')}
 <div class="s6 hm-hero-t">
 <div class="eyebrow">US baby names · ${F0} → ${L}</div>
 <h1 class="ser h1" id="hm-h1">Every name,<br><span class="hm-y">every year</span><br>since ${F0}.</h1>
@@ -79,6 +222,7 @@ ${SPARK('sp1')}
 <div id="result" class="result" aria-live="polite"></div>
 </div>
 ${figure}
+<script>${FEAT_RESTORE}</script>
 </section>`;
 
   // ---------- popularity curve ----------
@@ -119,39 +263,40 @@ ${figure}
   };
   const curveSec = `<section class="sec hm-curve" aria-label="Popularity curve">
 <div class="card hm-cv-card" id="hm-curve">${curveSlugs.map(curve).join('')}</div>
+<script>${CURVE_RESTORE}</script>
 </section>`;
 
   // ---------- top 10 ----------
-  const listCard = (sex, title, icon, color) => {
-    const top = model.ranked[sex][li].slice(0, 10);
-    const mx = Math.max(1, cnt(top[0], sex));
-    const rows = top.map((s, i) => `<a class="row" href="${href(s)}"><span class="rk">${i + 1}</span><span class="ser name hm-nm">${h.esc(rec(s).name)}</span><span class="bar hidew hm-bar"><span style="width:${Math.round((cnt(s, sex) / mx) * 100)}%;background:${color}"></span></span><span class="hm-v">${h.fmt(cnt(s, sex))}</span></a>`).join('');
-    return `<div class="card hm-list"><h3 class="hm-lh">${icon}${title}</h3><div class="hm-rows">${rows}</div></div>`;
+  const head = (last) => `<div class="mk-hd" aria-hidden="true"><span class="rk">Rank</span><span class="mk-nm">Name</span><span class="mk-hs">Trend</span><span class="mk-v"${last ? '' : ' data-f="yl"'}>${L}</span><span class="mk-c"${last ? '' : ' data-f="pl"'}>${last || `vs ${L - 1}`}</span></div>`;
+  const listCard = (sex, title) => {
+    const rows = board.map(([s, sx], k) => (sx === sex ? boardRow(model, h, s, sex, L, li, model.ranked[sex][li].indexOf(s) + 1, k) : '')).join('');
+    return `<div class="card hm-list mk-list"><h3 class="hm-lh"><span class="mk-sw ${sex === 'F' ? 'f' : 'm'}" aria-hidden="true"></span>${title}</h3>${head()}<div class="hm-rows">${rows}</div></div>`;
   };
-  const top10 = `<section class="sec" aria-labelledby="top-h">
-<div class="hm-sh"><h2 class="ser h2" id="top-h">Top 10 of ${L}</h2><a class="pill" href="/year/${L}/">All of ${L} →</a></div>
-<div class="g2 hm-g">${listCard('F', 'Girls', MOON, '#F7BFD6')}${listCard('M', 'Boys', SUN, '#F39A2B')}</div>
-<p class="small hm-foot">Counts are babies born in ${L}, from Social Security card applications. Girls and boys as recorded by SSA.</p>
+  const top10 = `<section class="sec mk-scope mk-board" data-range="r30" aria-labelledby="top-h">
+<div class="hm-sh"><div><div class="hm-k">Name market</div><h2 class="ser h2" id="top-h">Top 10 of ${L}</h2></div><a class="pill" href="/year/${L}/">All of ${L} →</a></div>
+<div class="mk-ctl">${slider('mk-y2', F0, L, 'Show year')}${rangeGroup('r30', 'Chart range for the top 10')}</div>
+<div class="g2 hm-g">${listCard('F', 'Girls')}${listCard('M', 'Boys')}</div>
+<p class="small hm-foot">The top 10 of ${L}. Slide the year to see how many babies were born with each name that year, its rank that year and the change from the year before. Lines show the chosen range, the dot is ${L}. From Social Security card applications; girls and boys as recorded by SSA.</p>
+<p class="sm-sr" aria-live="polite" id="mk-live"></p>
+${marketData(model, board, F0)}
 </section>`;
 
   // ---------- risers + birthday ----------
-  const riseRows = (sex, color) => {
-    const rs = risers(model, sex, li);
-    const mx = Math.max(1, ...rs.map((r) => r.gain));
-    return rs.map((r, i) => `<a class="row" href="${href(r.slug)}"><span class="rk">${i + 1}</span><span class="ser name hm-rn">${h.esc(rec(r.slug).name)}</span><span class="hm-rg"><span class="hidew hm-rbar" style="width:${Math.max(12, Math.round((r.gain / mx) * 170))}px;background:${color}"></span><span class="hm-gain">+${h.fmt(r.gain)}</span></span></a>`).join('');
-  };
+  const riseRows = (sex) => risers(model, sex, li).map((r, i) =>
+    boardRow(model, h, r.slug, sex, L, li, i + 1, -1, `${TRI.u} +${h.fmt(r.gain)}`)).join('');
   const topRiser = (() => {
     const a = risers(model, 'F', li, 1)[0], b = risers(model, 'M', li, 1)[0];
     return Math.max(a?.gain || 0, b?.gain || 0);
   })();
   const riseBday = `<section class="sec g12 hm-rb">
-${L > F0 ? `<div class="card s7 hm-rise" aria-labelledby="rise-h">
+${L > F0 ? `<div class="card s7 hm-rise mk-scope" data-range="r30" aria-labelledby="rise-h">
 <input type="radio" class="sm-r hm-rf" name="rise-sex" id="rise-f" checked>
 <input type="radio" class="sm-r hm-rm" name="rise-sex" id="rise-m">
 <div class="hm-rh"><h2 class="ser hm-h2c" id="rise-h">Fastest risers</h2>
 <div class="seg sm-seg hm-seg" role="group" aria-label="Show risers for"><label for="rise-f" class="hm-lf">Girls</label><label for="rise-m" class="hm-lm">Boys</label></div></div>
-<div class="hm-rl hm-f">${riseRows('F', '#F7BFD6')}</div>
-<div class="hm-rl hm-m">${riseRows('M', '#F39A2B')}</div>
+${head('Gain')}
+<div class="hm-rl hm-f">${riseRows('F')}</div>
+<div class="hm-rl hm-m">${riseRows('M')}</div>
 <p class="small hm-cap">Biggest gain in babies from ${L - 1} to ${L}, among each year's top 1,000. <a href="/rising/">Rising and falling →</a></p>
 </div>` : ''}
 <div class="card ${L > F0 ? 's5' : 's12'} bday hm-bday" aria-labelledby="bday-h">
@@ -219,7 +364,7 @@ ${fact(h.fmt(latestPairs), `name and sex pairs recorded in ${L}`)}
 </section>`;
 
   const map = stateMapSection(model, h, { title: 'Every state, its favorite name', id: 'hmap' });
-  const body = hero + curveSec + map + top10 + riseBday + born + explore + facts;
+  const body = hero + tickerSection(model, h, L, li) + curveSec + map + top10 + riseBday + born + explore + facts;
 
   const jsonld = {
     '@context': 'https://schema.org',
@@ -239,9 +384,9 @@ ${fact(h.fmt(latestPairs), `name and sex pairs recorded in ${L}`)}
     description: `How popular is your name? See every US baby name from ${F0} to ${L}: yearly counts, peak year, top names of ${L}, fastest risers, each state's favorite and a birthday counter.`,
     canonical: '/',
     bodyClass: 'home',
-    head: `<link rel="stylesheet" href="/assets/p-home.css">\n<link rel="stylesheet" href="/assets/p-statemap.css">\n${img ? `<link rel="preload" as="image" href="${img}">\n` : ''}<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>`,
+    head: `<link rel="stylesheet" href="/assets/p-home.css">\n<link rel="stylesheet" href="/assets/p-statemap.css">\n<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>`,
     body,
-    scripts: ['/assets/search.js', '/assets/birthday.js'],
+    scripts: ['/assets/search.js', '/assets/birthday.js', '/assets/ticker.js'],
   });
   return [{ path: 'index.html', url: '/', html, lastmod: model.dataDate }];
 }
