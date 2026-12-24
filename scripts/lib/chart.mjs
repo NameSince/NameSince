@@ -114,7 +114,7 @@ export function nameChart({ first, F, M }, opts = {}) {
   const summary = opts.summary || `${name}: babies per year from ${first} to ${last}.`;
   const height = opts.height || 'clamp(240px,40vw,360px)';
   const keys = sexes.map((s) => `${CLS[s]}:${solo ? COLORS.ink : LINE[CLS[s]]}`).join(' ');
-  out.push(`<svg class="chart-svg" width="100%" style="height:${height};display:block;overflow:visible" role="img" aria-labelledby="ct cd" font-size="12" font-family="Inter,system-ui,sans-serif" data-first="${first}" data-n="${n}" data-t="${T}" data-b="${B}" data-keys="${keys}">`);
+  out.push(`<svg class="chart-svg" width="100%" style="height:${height};display:block;overflow:visible" role="img" aria-labelledby="ct cd" font-size="12" font-family="Inter,system-ui,sans-serif" data-first="${first}" data-n="${n}" data-t="${T}" data-b="${B}" data-top="${top}" data-keys="${keys}">`);
   // Narrow charts drop every other x label so years never collide (self-contained, no page CSS needed).
   if (xstep && span > 15) out.push('<style>@media (max-width:640px){.chart-svg .x2{display:none}}</style>');
   out.push(`<title id="ct">Babies named ${escText(name)} per year, ${first} to ${last}</title><desc id="cd">${escText(summary)}</desc>`);

@@ -105,7 +105,7 @@ Classes every page may use: `.wrap`, `.card`, `.grid2`, `.kicker`, `.lede`, `.fa
   where fStart is the year of the first count and fCounts runs contiguous to the last nonzero (zeros inside kept); `fStart=0, []` when none. Sorted by total desc.
 - `/data/birthday.json` — `{ firstYear, latestYear, top: { "1985": [["Jennifer", 31000], ...top 12 F+M combined by name], ... } }`
 - `/data/quiz.json` — `[[name, peakDecade, total], ...]` names with a sharp decade peak.
-- Name pages embed their own series as `<script type="application/json" id="series">{"first":1880,"F":[...],"M":[...]}</script>` for the birthday box and chart tooltip.
+- Name pages embed their own series as `<script type="application/json" id="series">{"first":1880,"F":[...],"M":[...]}</script>` for the birthday box and chart scrubbing (`/assets/scrub.js`: every chart shows a year and its numbers under the mouse or a sideways finger slide; home, name and /boys-vs-girls/ charts).
 
 ## Birthday (§11)
 

@@ -328,7 +328,7 @@ ${peakSec}
     head: '<link rel="stylesheet" href="/assets/p-name.css">\n' + crumbs,
     body,
     bodyClass: 'page-name',
-    scripts: ['/assets/chart.js', '/assets/birthday.js'],
+    scripts: ['/assets/scrub.js', '/assets/chart.js', '/assets/birthday.js'],
   });
 }
 

@@ -31,11 +31,12 @@
       mark.style.display = inside ? '' : 'none';
     });
   }
-  function paint() {
+  function paint(y, quiet) {
     raf = 0;
-    var y = +yr.value, v = at(y);
+    if (typeof y !== 'number') y = +yr.value;
+    var v = at(y);
     var cur = main.querySelector('.sr-layer.' + main.getAttribute('data-range') + ' .sr-svg');
-    if (cur && y < +cur.getAttribute('data-s')) { setRange('ra'); }
+    if (!quiet && cur && y < +cur.getAttribute('data-s')) { setRange('ra'); }
     place(y);
     yr.style.setProperty('--p', (hi > lo ? (y - lo) * 100 / (hi - lo) : 100) + '%');
     yr.setAttribute('aria-valuetext', String(y));
@@ -52,6 +53,7 @@
     a.textContent = y;
     txt.appendChild(a);
     txt.appendChild(document.createTextNode(rest));
+    if (quiet) return;
     clearTimeout(timer);
     timer = setTimeout(function () { document.getElementById('sr-yr-live').textContent = 'In ' + y + rest; }, 700);
   }
@@ -62,16 +64,27 @@
     if (b) setRange(b.getAttribute('data-r'));
   });
   document.getElementById('sr-yr-ctl').hidden = false;
-  yr.addEventListener('input', function () { if (!raf) raf = requestAnimationFrame(paint); });
+  yr.addEventListener('input', function () { base = +yr.value; if (!raf) raf = requestAnimationFrame(function () { paint(); }); });
 
-  // tap or drag on a chart picks that year
+  // stock-chart scrubbing (scrub.js): mouse or finger shows each year on both charts' readout; release puts the slider year back
+  var base = +yr.value;
   each(document.querySelectorAll('.sr-svg'), function (svg) {
-    function pick(e) {
-      var r = svg.getBoundingClientRect(), s = +svg.getAttribute('data-s'), en = +svg.getAttribute('data-e');
-      var y = Math.round(s + Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (en - s));
-      if (y !== +yr.value) { yr.value = y; paint(); }
-    }
-    svg.addEventListener('pointerdown', pick);
-    svg.addEventListener('pointermove', function (e) { if (e.buttons) pick(e); });
+    var s = +svg.getAttribute('data-s'), e = +svg.getAttribute('data-e'), lo = +svg.getAttribute('data-lo'), hi = +svg.getAttribute('data-hi');
+    var ratio = svg.classList.contains('sr-ratio-svg');
+    function f(v) { return hi > lo ? (hi - v) / (hi - lo) : 0.5; }
+    if (window.NSScrub) window.NSScrub(svg, {
+      layer: svg.parentNode, pt: 0.08, pb: 0.88,
+      range: function () { return [s, e]; },
+      dots: function (y) {
+        var v = at(y);
+        return ratio ? [[f(+v.r), 'var(--ink,#1E1E1E)']] : [[f(v.m), 'var(--sr-boys,#2F64C8)'], [f(v.f), 'var(--sr-girls,#D25C8C)']];
+      },
+      tip: function (y) {
+        var v = at(y);
+        return ratio ? y + ': ' + v.r + ' boys per 100 girls' : y + ': ' + fmt(v.m) + ' boys, ' + fmt(v.f) + ' girls';
+      },
+      move: function (y) { yr.value = y; paint(y, true); },
+      end: function () { yr.value = base; paint(base, true); },
+    });
   });
 })();

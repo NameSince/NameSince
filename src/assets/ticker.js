@@ -236,6 +236,65 @@
     });
   }
 
+  /* ---------- (d2) stock-chart scrubbing on the "Babies per year" curve and the "Babies born by sex" card (scrub.js) ---------- */
+  function homeScrub() {
+    if (!window.NSScrub) return;
+    var wrap = document.getElementById('hm-curve');
+    if (wrap) {
+      var F0 = +wrap.getAttribute('data-first'), L = +wrap.getAttribute('data-last');
+      each(wrap.querySelectorAll('[data-curve-panel]'), function (p) {
+        var svg = p.querySelector('.hm-svg'), v = decode(p.getAttribute('data-v')), rk = decode(p.getAttribute('data-rk'));
+        var max = +p.getAttribute('data-max') || 1;
+        var yk = p.querySelector('[data-f="yk"]'), yv = p.querySelector('[data-f="yv"]'), rv = p.querySelector('[data-f="rv"]');
+        var keep = null;
+        if (!svg) return;
+        // viewBox 0 -16 1000 256: zero sits at y 212, the maximum at y 32
+        window.NSScrub(svg, {
+          layer: svg.parentNode, pt: 48 / 256, pb: 228 / 256,
+          range: function () { return [F0, L]; },
+          dots: function (y) { return [[1 - (v[y - F0] || 0) / max, '']]; },
+          tip: function (y) { var c = v[y - F0] || 0; return y + ': ' + (c ? fmt(c) + (c === 1 ? ' baby' : ' babies') : 'none recorded'); },
+          move: function (y) {
+            if (!keep) keep = [yk.textContent, yv.textContent, rv.textContent];
+            var c = v[y - F0] || 0, r = rk[y - F0] || 0;
+            yk.textContent = y; yv.textContent = c ? fmt(c) : 'None'; rv.textContent = r ? '#' + fmt(r) : 'Unranked';
+          },
+          end: function () { if (keep) { yk.textContent = keep[0]; yv.textContent = keep[1]; rv.textContent = keep[2]; keep = null; } },
+        });
+      });
+    }
+    var bv = document.querySelector('.hm-bv-chart[data-m]');
+    if (bv) {
+      var card = bv.closest('.hm-bv'), first = +bv.getAttribute('data-first');
+      var M = decode(bv.getAttribute('data-m')), G = decode(bv.getAttribute('data-g')), top = +bv.getAttribute('data-max') || 1;
+      var last = first + M.length - 1;
+      var fm = card.querySelector('[data-f="m"]'), fg = card.querySelector('[data-f="g"]'), fr = card.querySelector('[data-f="r"]');
+      var ys = card.querySelectorAll('[data-f="y"]'), held = null;
+      // viewBox 0 0 600 160 (stretched): zero sits at y 150, the maximum at y 10
+      window.NSScrub(bv, {
+        plot: function () { return bv.querySelector('svg'); }, pt: 10 / 160, pb: 150 / 160,
+        range: function () { return [first, last]; },
+        dots: function (y) { var i = y - first; return [[1 - M[i] / top, 'var(--bv-b)'], [1 - G[i] / top, 'var(--bv-g)']]; },
+        tip: function (y) { var i = y - first; return y + ': ' + fmt(M[i]) + ' boys, ' + fmt(G[i]) + ' girls'; },
+        move: function (y) {
+          var i = y - first;
+          if (!held) {
+            held = [fm.textContent, fg.textContent, fr.textContent, ys[0].textContent];
+            each([fm, fg, fr], function (n) { n.parentNode.style.minWidth = n.parentNode.offsetWidth + 'px'; });
+          }
+          fm.textContent = fmt(M[i]); fg.textContent = fmt(G[i]); fr.textContent = G[i] ? (M[i] * 100 / G[i]).toFixed(1) : '0';
+          each(ys, function (n) { n.textContent = y; });
+        },
+        end: function () {
+          if (!held) return;
+          fm.textContent = held[0]; fg.textContent = held[1]; fr.textContent = held[2];
+          each(ys, function (n) { n.textContent = held[3]; });
+          held = null;
+        },
+      });
+    }
+  }
+
   /* ---------- (e) chart of the hour ---------- */
   var RANGES = [[10, 'r10'], [30, 'r30'], [0, 'ra']];
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -320,6 +379,6 @@
     if (document.readyState === 'complete') later(); else window.addEventListener('load', later);
   }
 
-  function init() { ticker(); ranges(); sliders(); curvePick(); hourly(); }
+  function init() { ticker(); ranges(); sliders(); curvePick(); homeScrub(); hourly(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

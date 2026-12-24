@@ -34,6 +34,8 @@ const FEAT_RESTORE = "(function(){try{var f=document.querySelector('.mk-feat');i
 const TRI = { u: '\u25B2', d: '\u25BC', z: '\u25A0', n: '\u25B2' };
 const RANGES = [[10, 'r10', '10Y'], [30, 'r30', '30Y'], [0, 'ra', 'ALL']];
 const r1 = (v) => Math.round(v * 10) / 10;
+/** Compact series for the browser: base-36 deltas, comma separated (ticker.js decode()). */
+const enc = (arr) => { let p = 0; return Array.from(arr, (v) => { const d = (v - p).toString(36); p = v; return d; }).join(','); };
 
 /** Change from prev to now: class, short text (triangle + signed percent) and words for labels. */
 function change(now, prev, prevYear, fmt) {
@@ -297,12 +299,14 @@ ${figure}
     const rk = r.rank?.[sex]?.[li] || (now ? model.ranked[sex][li].indexOf(slug) + 1 : 0);
     const mid = Math.round((F0 + L) / 2);
     const label = `Babies named ${r.name} each year, ${F0} to ${L}. Peak in ${r.peakYear} with ${h.fmt(r.peakCount)} babies.`;
-    return `<div class="hm-cv" data-curve-panel="${i}"${i ? ' hidden' : ''}>
+    const rks = [];
+    for (let k = 0; k < Y; k++) rks.push(r.rank?.[sex]?.[k] || (cnt(slug, sex, k) ? model.ranked[sex][k].indexOf(slug) + 1 : 0));
+    return `<div class="hm-cv" data-curve-panel="${i}"${i ? ' hidden' : ''} data-max="${max}" data-v="${enc(vals)}" data-rk="${enc(rks)}">
 <div class="hm-cv-top">
 <div><div class="ser big hm-cv-name">${h.esc(r.name)}</div></div>
 <div class="hm-stats">
-<div class="hm-st"><div class="hm-st-k">${L}</div><div class="ser hm-st-v">${now ? h.fmt(now) : 'None'}</div></div>
-<div class="hm-st y"><div class="hm-st-k">Rank</div><div class="ser hm-st-v">${rk ? '#' + h.fmt(rk) : 'Unranked'}</div></div>
+<div class="hm-st"><div class="hm-st-k" data-f="yk">${L}</div><div class="ser hm-st-v" data-f="yv">${now ? h.fmt(now) : 'None'}</div></div>
+<div class="hm-st y"><div class="hm-st-k">Rank</div><div class="ser hm-st-v" data-f="rv">${rk ? '#' + h.fmt(rk) : 'Unranked'}</div></div>
 <div class="hm-st p"><div class="hm-st-k">Peak</div><div class="ser hm-st-v">${r.peakYear}</div></div>
 </div>
 </div>
@@ -320,7 +324,7 @@ ${figure}
 <div class="card hm-cv-card">
 <div class="hm-cv-head"><h2 class="hm-k hm-cv-k" id="cv-h">Babies per year</h2>
 <div class="hm-pick"><span class="hm-pick-l" id="cv-pick">Pick a name</span><div class="hm-tries" role="group" aria-labelledby="cv-pick">${tries}</div></div></div>
-<div id="hm-curve">${curveSlugs.map(curve).join('')}</div></div>
+<div id="hm-curve" data-first="${F0}" data-last="${L}">${curveSlugs.map(curve).join('')}</div></div>
 <script>${CURVE_RESTORE}</script>
 </section>`;
 
@@ -413,16 +417,16 @@ ${head('Gain')}
 <div class="hm-k">Boys vs girls</div>
 <h2 class="ser hm-h2b" id="bv-h">Babies born by sex, ${F0} to ${L}</h2>
 <div class="hm-bv-n">
-<div><div class="ser hm-bv-big">${h.fmt(bvM[li])}</div><div class="hm-fb"><span class="hm-bv-dot b" aria-hidden="true"></span>boys born in ${L}</div></div>
-<div><div class="ser hm-bv-big">${h.fmt(bvF[li])}</div><div class="hm-fb"><span class="hm-bv-dot g" aria-hidden="true"></span>girls born in ${L}</div></div>
-<div><div class="ser hm-bv-big">${bvRatio}</div><div class="hm-fb">boys per 100 girls</div></div>
+<div><div class="ser hm-bv-big" data-f="m">${h.fmt(bvM[li])}</div><div class="hm-fb"><span class="hm-bv-dot b" aria-hidden="true"></span>boys born in <span data-f="y">${L}</span></div></div>
+<div><div class="ser hm-bv-big" data-f="g">${h.fmt(bvF[li])}</div><div class="hm-fb"><span class="hm-bv-dot g" aria-hidden="true"></span>girls born in <span data-f="y">${L}</span></div></div>
+<div><div class="ser hm-bv-big" data-f="r">${bvRatio}</div><div class="hm-fb">boys per 100 girls in <span data-f="y">${L}</span></div></div>
 </div>
 <p class="hm-fb">As recorded by SSA. <a class="btn hm-bv-go" href="/boys-vs-girls/">See every year</a></p>
 </div>
-<a class="hm-bv-chart" href="/boys-vs-girls/" aria-label="Chart of boys and girls born each year, ${F0} to ${L}. Open the full page.">
+<div class="hm-bv-chart" role="img" aria-label="Chart of boys and girls born each year, ${F0} to ${L}, as recorded by SSA." data-first="${F0}" data-max="${bvMax}" data-m="${enc(bvM)}" data-g="${enc(bvF)}">
 <svg viewBox="0 0 600 160" width="100%" height="150" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline class="g" fill="none" stroke="#D25C8C" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${bvPts(bvF)}"/><polyline class="b" fill="none" stroke="#2F64C8" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${bvPts(bvM)}"/></svg>
-<span class="hm-bv-ax"><span>${F0}</span><span>${L}</span></span>
-</a>
+<span class="hm-bv-ax" aria-hidden="true"><span>${F0}</span><span>${L}</span></span>
+</div>
 </div>
 </section>`;
 
@@ -466,7 +470,7 @@ ${fact(h.fmt(latestPairs), `name and sex pairs recorded in ${L}`)}
     bodyClass: 'home',
     head: `<link rel="stylesheet" href="/assets/p-home.css">\n<link rel="stylesheet" href="/assets/p-statemap.css">\n<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>`,
     body,
-    scripts: ['/assets/search.js', '/assets/birthday.js', '/assets/ticker.js'],
+    scripts: ['/assets/search.js', '/assets/birthday.js', '/assets/scrub.js', '/assets/ticker.js'],
   });
   const hp = hourPool(model, F0, li);
   return [{ path: 'index.html', url: '/', html, lastmod: model.dataDate },

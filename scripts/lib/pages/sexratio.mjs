@@ -1,6 +1,6 @@
 // /boys-vs-girls/: boys and girls born each year as recorded by SSA, and boys per 100 girls.
 // Totals are model.totals (all names for each sex after the junk filter), the same numbers the home and year pages use.
-// Server-rendered SVG charts work without JS; src/assets/sexratio.js adds the 10Y / 30Y / ALL range and the year slider.
+// Server-rendered SVG charts work without JS; src/assets/sexratio.js adds the 10Y / 30Y / ALL range, the year slider and stock-chart scrubbing (scrub.js).
 import { niceTicks } from '../chart.mjs';
 
 const PCSS = '<link rel="stylesheet" href="/assets/p-sexratio.css">';
@@ -26,7 +26,7 @@ function lineChart({ first, s0, k, series, lo, hi, ticks, tickFmt, ref, title, d
   const last = first + s0 + k - 1;
   const xstep = span > 100 ? 20 : span > 25 ? 5 : 2;
   const o = [];
-  o.push(`<svg class="sr-svg ${cls || ''}" width="100%" role="img" aria-label="${title}" data-s="${first + s0}" data-e="${last}" font-family="Inter,system-ui,sans-serif">`);
+  o.push(`<svg class="sr-svg ${cls || ''}" width="100%" role="img" aria-label="${title}" data-s="${first + s0}" data-e="${last}" data-lo="${lo}" data-hi="${hi}" font-family="Inter,system-ui,sans-serif">`);
   o.push(`<desc>${desc}</desc>`);
   o.push('<g class="sr-grid">');
   for (const v of ticks) if (v !== lo) o.push(`<line x2="100%" y1="${Yp(v)}%" y2="${Yp(v)}%"/>`);
@@ -199,7 +199,7 @@ export function render(model, h) {
     html: h.layout({
       title: `Boys vs girls born each year, ${F0} to ${L} | NameSince`,
       description: `${fmt(M[li])} boys and ${fmt(Fv[li])} girls were born in ${L}, as recorded by SSA: ${r1s(R[li])} boys per 100 girls. See every year since ${F0} on a chart and in a table.`,
-      head: PCSS, canonical: '/boys-vs-girls/', body, bodyClass: 'pg-sr', scripts: ['/assets/sexratio.js'],
+      head: PCSS, canonical: '/boys-vs-girls/', body, bodyClass: 'pg-sr', scripts: ['/assets/scrub.js', '/assets/sexratio.js'],
     }),
   }];
 }
