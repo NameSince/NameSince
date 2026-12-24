@@ -2,6 +2,8 @@
 // API (see CONTRACT.md): layout, esc, fmt, plural, nameLink, nameHref, yearLink, stateLink, SEX, setSiteInfo, SITE.
 
 export const SITE = 'https://namesince.com';
+import { readFileSync } from 'node:fs';
+const SITE_VERSION = (() => { try { const v = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version || ''; return v.replace(/\.0$/, ''); } catch { return ''; } })();
 export const SEX = { F: 'girls', M: 'boys' };
 
 let siteInfo = { latestYear: null, dataDate: null };
@@ -191,6 +193,7 @@ ${head}
 <div class="sparks" aria-hidden="true">${SPARKS}</div>
 <header class="site-head">
 <div class="head-in">
+${SITE_VERSION ? `<span class="head-wm" aria-hidden="true"><span class="head-ver">v${esc(SITE_VERSION)}</span></span>` : ''}
 <a class="brand" href="/" aria-label="NameSince home">${BRAND}</a>
 <nav class="head-nav" aria-label="Main">${nav}</nav>
 <form class="head-search" action="/" method="get" role="search">
