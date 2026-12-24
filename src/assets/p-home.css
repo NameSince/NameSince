@@ -96,6 +96,13 @@
 .hm-h2b{margin:8px 0 0;font-size:44px;font-weight:900;letter-spacing:-.025em;line-height:1;color:#1E1E1E}
 .hm-bform{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
 .hm-bform .fld{flex:1 1 200px;font-size:24px}
+.hm-yr{display:flex;align-items:stretch;flex:0 0 auto;border-radius:999px;background:var(--surface);box-shadow:var(--edge-field)}
+.hm-yr:focus-within{box-shadow:var(--edge-field),0 0 0 6px var(--yellow)}
+.hm-bform .hm-yi:focus-visible{box-shadow:none}
+.hm-bform .hm-yi{flex:0 0 auto;width:4.2em;min-width:0;text-align:center;font-variant-numeric:tabular-nums;border-radius:0;box-shadow:none;background:transparent;padding:0 4px}
+.hm-yb{min-width:48px;min-height:48px;border:0;background:transparent;color:var(--ink);font:700 24px var(--sans);cursor:pointer;border-radius:999px}
+.hm-yb:hover{background:var(--surface-2)}
+.hm-yb:focus-visible{outline:3px solid var(--red-ink);outline-offset:-3px}
 .hm-ex{padding:22px 24px;border-radius:24px;background:var(--surface);box-shadow:var(--outline-thin);transform:rotate(var(--tilt))}
 .hm-ex .same-out{margin:0;font:500 15px/1.45 Inter,sans-serif;min-height:0}
 .hm-ex-n{font-size:52px;font-weight:900;line-height:1;margin-top:6px;letter-spacing:-.03em}
@@ -154,7 +161,7 @@ a.hm-tile.d .hm-td{color:#D9D2C6}
   .hm-born{grid-template-columns:minmax(0,1fr);padding:24px 20px}
   .hm-h2b{font-size:32px}
   .hm-bform .fld{flex:1 1 100%}
-  .hm-bform .sel{flex:1 1 auto}
+  .hm-yr{flex:1 1 auto;justify-content:space-between}
   .hm-ex{transform:rotate(calc(var(--tilt) / 2))}
   .hm-tiles{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
   .hm-tile{min-height:150px;padding:18px 16px 16px}

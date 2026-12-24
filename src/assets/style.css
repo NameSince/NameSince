@@ -325,11 +325,11 @@ html:not([data-theme="colorful"]) .facts li::before { box-shadow: none; }
 /* ---------- Phone menu: side pull tab on the right edge + drawer (under 900px only) ---------- */
 .sidetab, .dw { display: none; }
 @media (max-width: 899px) {
-  .sidetab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; position: fixed; z-index: 70; right: 0; top: calc((100vh - var(--tk-h, 0px) - var(--cb-h, 0px)) / 2); top: calc((100dvh - var(--tk-h, 0px) - var(--cb-h, 0px)) / 2); transform: translateY(-50%); width: 44px; min-height: 104px; padding: 12px 0 14px; margin: 0; border: 0; border-radius: 18px 0 0 18px; background: var(--surface); color: var(--ink); box-shadow: var(--outline), var(--lift-s); cursor: pointer; font: 700 13px var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: 1; transition: opacity .35s ease, transform .3s ease; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  .sidetab::after { content: ""; position: absolute; inset: -6px -4px -6px -10px; }
-  .sidetab svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; flex: none; }
+  .sidetab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; position: fixed; z-index: 70; right: 0; top: calc((100vh - var(--tk-h, 0px) - var(--cb-h, 0px)) / 2); top: calc((100dvh - var(--tk-h, 0px) - var(--cb-h, 0px)) / 2); transform: translateY(-50%); width: 34px; min-height: 96px; padding: 12px 0 14px; margin: 0; border: 0; border-radius: 18px 0 0 18px; background: var(--surface); color: var(--ink); box-shadow: var(--outline), var(--lift-s); cursor: pointer; font: 700 13px var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: 1; transition: opacity .35s ease, transform .3s ease; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .sidetab::after { content: ""; position: absolute; inset: -6px 0 -6px -12px; }
+  .sidetab svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; flex: none; }
   .sidetab span { writing-mode: vertical-rl; line-height: 1; }
-  .sidetab.st-idle { opacity: .35; transform: translate(8px, -50%); }
+  .sidetab.st-idle { opacity: .35; transform: translate(20px, -50%); }
   .sidetab:hover, .sidetab:focus-visible, .sidetab:active, .sidetab.st-touch, .sidetab[aria-expanded="true"] { opacity: 1; transform: translateY(-50%); }
   .sidetab:hover { background: var(--press); }
   .sidetab:focus-visible { outline: 3px solid var(--red-ink); outline-offset: 2px; }

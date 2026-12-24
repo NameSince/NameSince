@@ -62,9 +62,20 @@
   function sameYear(form) {
     var nameIn = form.querySelector('#same-name'), yearSel = form.querySelector('#same-year'), out = document.getElementById('same-out');
     if (!nameIn || !yearSel || !out) return;
+    var yMin = +yearSel.getAttribute('data-min'), yMax = +yearSel.getAttribute('data-max');
+    function clampY(v) { v = parseInt(v, 10); if (isNaN(v)) v = yMax; return Math.min(yMax, Math.max(yMin, v)); }
+    form.querySelectorAll('[data-step]').forEach(function (b) {
+      b.addEventListener('click', function () { yearSel.value = clampY(clampY(yearSel.value) + +b.getAttribute('data-step')); });
+    });
+    yearSel.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); yearSel.value = clampY(clampY(yearSel.value) + (e.key === 'ArrowUp' ? 1 : -1)); }
+    });
+    yearSel.addEventListener('blur', function () { if (yearSel.value.trim()) yearSel.value = clampY(yearSel.value); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var raw = nameIn.value.trim(), y = +yearSel.value;
+      var raw = nameIn.value.trim(), yv = parseInt(yearSel.value, 10);
+      if (isNaN(yv) || yv < yMin || yv > yMax) { out.textContent = 'Type a birth year from ' + yMin + ' to ' + yMax + '.'; yearSel.focus(); return; }
+      var y = yv;
       if (slug(raw).length < 2) { out.textContent = 'Type a first name of 2 or more letters.'; nameIn.focus(); return; }
       if (!NS.lookup) { out.textContent = 'Search is still loading. Try again in a moment.'; return; }
       out.textContent = 'Looking…';

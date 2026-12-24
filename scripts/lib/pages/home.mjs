@@ -320,8 +320,6 @@ ${head('Gain')}
   let exSlug = rec('jennifer') && both('jennifer', exI) ? 'jennifer' : model.ranked.F[exI]?.[0];
   const exSex = cnt(exSlug, 'F', exI) >= cnt(exSlug, 'M', exI) ? 'F' : 'M';
   const exRank = rec(exSlug)?.rank?.[exSex]?.[exI] || (model.ranked[exSex][exI].indexOf(exSlug) + 1);
-  const years = [];
-  for (let y = L; y >= F0; y--) years.push(`<option value="${y}"${y === exY ? ' selected' : ''}>${y}</option>`);
   const born = `<section class="sec" aria-labelledby="same-h">
 <div class="card hm-born">
 <div>
@@ -329,7 +327,7 @@ ${head('Gain')}
 <h2 class="ser hm-h2b" id="same-h">How many babies got your name?</h2>
 <form id="same-form" class="hm-bform">
 <label class="sm-sr" for="same-name">First name</label><input id="same-name" type="text" class="fld" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="${h.esc(rec(exSlug).name)}">
-<label class="sm-sr" for="same-year">Birth year</label><select id="same-year" class="sel">${years.join('')}</select>
+<div class="hm-yr" role="group" aria-label="Birth year"><button type="button" class="hm-yb" data-step="-1" aria-label="One year earlier">&minus;</button><label class="sm-sr" for="same-year">Birth year, ${F0} to ${L}</label><input id="same-year" class="fld hm-yi" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" value="${exY}" data-min="${F0}" data-max="${L}"><button type="button" class="hm-yb" data-step="1" aria-label="One year later">+</button></div>
 <button class="btn" type="submit">Count</button>
 </form>
 </div>
