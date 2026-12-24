@@ -383,6 +383,49 @@
     update();
   }
 
+  // Prev / next edge buttons (phones): full while scrolling or touched, tucked to a faded chevron when still.
+  function stepButtons() {
+    var nav = document.querySelector('.pn-nav');
+    if (!nav) return;
+    var idleT = null;
+    function wake(ms) {
+      nav.classList.remove('pn-idle');
+      if (idleT) clearTimeout(idleT);
+      idleT = setTimeout(function () { nav.classList.add('pn-idle'); }, ms);
+    }
+    wake(2600);
+    window.addEventListener('scroll', function () { wake(1200); }, { passive: true });
+    var links = nav.querySelectorAll('.pn');
+    for (var i = 0; i < links.length; i++) {
+      links[i].addEventListener('touchstart', function () {
+        var a = this;
+        a.classList.add('pn-touch');
+        if (a._t) clearTimeout(a._t);
+        a._t = setTimeout(function () { a.classList.remove('pn-touch'); a._t = null; }, 1200);
+      }, { passive: true });
+    }
+  }
+
+  // Left / Right arrow keys go to the previous / next page (every screen size; the links are in the page even when the pills are hidden).
+  var KEY_SKIP = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="tablist"], [role="tab"], [role="radiogroup"], [role="radio"], [role="listbox"], [role="option"], [role="menu"], [role="menuitem"], [role="grid"], [role="spinbutton"], [role="group"], [role="toolbar"], [aria-pressed], .seg, .ns-sc, svg, .dw, .app-sheet, .cookie-bar';
+  function arrowKeys() {
+    window.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+      var root = document.documentElement;
+      if (root.classList.contains('dw-lock')) return;
+      var sheet = document.getElementById('ns-app-sheet');
+      if (sheet && !sheet.hidden) return;
+      var t = e.target && e.target.nodeType === 1 ? e.target : null;
+      var a = document.activeElement;
+      if ((t && t.closest && t.closest(KEY_SKIP)) || (a && a !== document.body && a.closest && a.closest(KEY_SKIP))) return;
+      var link = document.querySelector(e.key === 'ArrowLeft' ? '.pn-nav .pn-prev' : '.pn-nav .pn-next');
+      if (!link || !link.getAttribute('href')) return;
+      e.preventDefault();
+      location.href = link.href;
+    });
+  }
+
   // Service worker (offline support). Only on https or localhost.
   function registerSW() {
     if (!('serviceWorker' in navigator)) return;
@@ -392,6 +435,6 @@
   }
   registerSW();
 
-  function init() { contactLinks(); decorate(); headerSearch(); themeSwitch(); sideMenu(); consent(); installApp(); scrollButtons(); }
+  function init() { contactLinks(); decorate(); headerSearch(); themeSwitch(); sideMenu(); consent(); installApp(); scrollButtons(); stepButtons(); arrowKeys(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

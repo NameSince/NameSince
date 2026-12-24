@@ -737,3 +737,47 @@ html:has(.cookie-bar:not([hidden])) .scroll-btns { bottom: calc(max(var(--tk-h, 
 }
 html.dw-lock .scroll-btns { display: none; }
 @media print { .scroll-btns, .app-sheet, .head-app, .ft-app-li, .dw-app { display: none !important; } }
+
+/* ---------- Prev / next edge buttons (under 900px only): left = previous page, right = next page ---------- */
+/* Same height on both edges, under the Menu tab and above the Back to top / Go to bottom buttons. */
+.pn-nav { display: none; }
+@media (max-width: 899px) and (min-height: 560px) {
+  .pn-nav { display: block; }
+  .pn { position: fixed; z-index: 65; top: min(calc((100vh - var(--tk-h, 0px) - var(--cb-h, 0px)) / 2 + 96px), calc(100vh - max(var(--tk-h, 0px), env(safe-area-inset-bottom, 0px)) - var(--cb-h, 0px) - 150px)); top: min(calc((100dvh - var(--tk-h, 0px) - var(--cb-h, 0px)) / 2 + 96px), calc(100dvh - max(var(--tk-h, 0px), env(safe-area-inset-bottom, 0px)) - var(--cb-h, 0px) - 150px)); transform: translateY(-50%); display: inline-flex; align-items: center; height: 44px; max-width: 150px; box-sizing: border-box; background: var(--surface); color: var(--ink); box-shadow: var(--outline), var(--lift-s); font: 700 13.5px/1 var(--sans); text-decoration: none; white-space: nowrap; opacity: 1; transition: opacity .35s ease; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .pn::after { content: ""; position: absolute; inset: 0; min-width: 44px; }
+  .pn-prev { left: 0; padding: 0 12px 0 calc(6px + env(safe-area-inset-left, 0px)); border-radius: 0 22px 22px 0; }
+  .pn-next { right: 0; padding: 0 calc(6px + env(safe-area-inset-right, 0px)) 0 12px; border-radius: 22px 0 0 22px; }
+  .pn-prev::after { right: auto; }
+  .pn-next::after { left: auto; }
+  .pn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .pn-t { display: block; overflow: hidden; text-overflow: ellipsis; max-width: 8.5em; transition: max-width .3s ease, opacity .25s ease, margin .3s ease; }
+  .pn-prev .pn-t { margin-left: 3px; }
+  .pn-next .pn-t { margin-right: 3px; }
+  .pn:hover { color: var(--ink); background: var(--press); }
+  .pn:focus-visible { outline: 3px solid var(--red-ink); outline-offset: 2px; }
+  /* Idle: tucked to a 16px faded sliver on the edge, so it never covers the page; full again on scroll, touch, hover or focus.
+     With reduced motion the change is instant (the global rule drops transitions), never a slide. */
+  .pn-idle .pn { opacity: .35; width: 16px; max-width: 16px; padding: 0; justify-content: center; }
+  .pn-idle .pn svg { width: 14px; height: 14px; stroke-width: 3; }
+  .pn-idle .pn::after { min-width: 0; }
+  .pn-idle .pn-t { max-width: 0; opacity: 0; margin: 0; }
+  .pn-idle .pn:is(:hover, :focus-visible, :active, .pn-touch) { opacity: 1; width: auto; max-width: 150px; }
+  .pn-idle .pn:is(:hover, :focus-visible, :active, .pn-touch) svg { width: 20px; height: 20px; stroke-width: 2.6; }
+  .pn-idle .pn:is(:hover, :focus-visible, :active, .pn-touch)::after { min-width: 44px; }
+  .pn-idle .pn:is(:hover, :focus-visible, :active, .pn-touch) .pn-t { max-width: 8.5em; opacity: 1; }
+  .pn-idle .pn-prev:is(:hover, :focus-visible, :active, .pn-touch) { padding: 0 12px 0 calc(6px + env(safe-area-inset-left, 0px)); }
+  .pn-idle .pn-next:is(:hover, :focus-visible, :active, .pn-touch) { padding: 0 calc(6px + env(safe-area-inset-right, 0px)) 0 12px; }
+  .pn-idle .pn-prev:is(:hover, :focus-visible, :active, .pn-touch) .pn-t { margin-left: 3px; }
+  .pn-idle .pn-next:is(:hover, :focus-visible, :active, .pn-touch) .pn-t { margin-right: 3px; }
+  html.dw-lock .pn-nav, html:has(.cookie-bar:not([hidden])) .pn-nav { display: none; }
+}
+@media print { .pn-nav { display: none !important; } }
+
+/* Back to top / Go to bottom on phones: when idle, tucked off the left edge so only a 14px faded sliver shows (never over text). */
+@media (max-width: 899px) {
+  .sb-btn { transition: opacity .35s ease, transform .3s ease; }
+  .sb-idle .sb-btn { transform: translateX(calc(-44px - env(safe-area-inset-left, 0px))); }
+  .sb-idle .sb-btn:hover, .sb-idle .sb-btn:focus-visible, .sb-idle .sb-btn:active { transform: none; }
+}
+/* Footer tip for the arrow keys: computers only (no keyboard tip on phones). */
+@media (max-width: 899px), (hover: none) { .ft-keys { display: none; } }

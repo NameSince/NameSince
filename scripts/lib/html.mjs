@@ -106,6 +106,64 @@ function themeSwitch(cls) {
 }
 const THEME_JS = "(function(){var d=document.documentElement,t='normal';try{if(localStorage.getItem('ns_theme')==='colorful')t='colorful'}catch(e){}d.setAttribute('data-theme',t);var m=document.getElementById('ns-tc');if(m)m.setAttribute('content',t==='colorful'?'#7DA3E8':'#F7F5F0')})();";
 
+// Prev / next edge buttons (phones and small tablets). Order = NAV, wrapping at the ends.
+// Each path belongs to one section; a section's own index steps to the neighbouring sections,
+// a page inside a section steps back to that section's index and forward to the next section,
+// except year, turning and state pages, which step through their own list.
+const STEP_SECTIONS = [
+  ['/#search', 'Search'], ['/year/', 'Years'], ['/state/', 'States'], ['/rising/', 'Rising'],
+  ['/rare/', 'Rare'], ['/generator/', 'Generator'], ['/quiz/', 'Quiz'], ['/about/', 'About'],
+];
+const STATE_NAMES = ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'District of Columbia', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming'];
+const STATE_SHORT = { 'District of Columbia': 'DC' };
+const stateSlug = (n) => n.toLowerCase().replace(/[^a-z]+/g, '-');
+const FIRST_YEAR = 1880;
+function stepSection(path) {
+  if (/^\/(year|turning)\//.test(path)) return 1;
+  if (/^\/(state|territory)\//.test(path)) return 2;
+  if (/^\/(rising|boys-vs-girls)\//.test(path)) return 3;
+  if (path.startsWith('/rare/')) return 4;
+  if (path.startsWith('/generator/')) return 5;
+  if (path.startsWith('/quiz/')) return 6;
+  if (/^\/(about|privacy)\//.test(path)) return 7;
+  return 0; // home, name pages, anything else: the Search section
+}
+function pageSteps(path) {
+  const n = STEP_SECTIONS.length;
+  const i = stepSection(path);
+  const sec = (k) => { const [href, label] = STEP_SECTIONS[(k + n) % n]; return { href, label }; };
+  const own = sec(i), next = sec(i + 1);
+  const isIndex = path === '/' || path === own.href;
+  if (isIndex) return [sec(i - 1), next];
+  const L = siteInfo.latestYear;
+  let m = path.match(/^\/year\/(\d{4})\/$/);
+  if (m) {
+    const y = +m[1];
+    return [y > FIRST_YEAR ? { href: `/year/${y - 1}/`, label: String(y - 1), aria: `Year ${y - 1}` } : own,
+      L && y < L ? { href: `/year/${y + 1}/`, label: String(y + 1), aria: `Year ${y + 1}` } : next];
+  }
+  m = path.match(/^\/turning\/(\d{1,3})\/$/);
+  if (m) {
+    const t = +m[1];
+    const tl = (v) => ({ href: `/turning/${v}/`, label: `Turning ${v}` });
+    return [t > 1 ? tl(t - 1) : { href: '/turning/', label: 'Turning' }, t < 100 ? tl(t + 1) : next];
+  }
+  m = path.match(/^\/state\/([a-z-]+)\/$/);
+  const si = m ? STATE_NAMES.findIndex((s) => stateSlug(s) === m[1]) : -1;
+  if (si !== -1) {
+    const st = (k) => ({ href: `/state/${stateSlug(STATE_NAMES[k])}/`, label: STATE_SHORT[STATE_NAMES[k]] || STATE_NAMES[k], aria: STATE_NAMES[k] });
+    return [si > 0 ? st(si - 1) : own, si < STATE_NAMES.length - 1 ? st(si + 1) : next];
+  }
+  return [own, next];
+}
+const CHEV_L = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
+const CHEV_R = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>';
+function stepNav(path) {
+  const [p, n] = pageSteps(path);
+  const a = (s, cls, word, ico) => `<a class="pn ${cls}" href="${esc(s.href)}" aria-label="${word} page: ${esc(s.aria || s.label)}">${cls === 'pn-prev' ? ico : ''}<span class="pn-t">${esc(s.label)}</span>${cls === 'pn-next' ? ico : ''}</a>`;
+  return `<nav class="pn-nav" aria-label="Previous and next page">${a(p, 'pn-prev', 'Previous', CHEV_L)}${a(n, 'pn-next', 'Next', CHEV_R)}</nav>`;
+}
+
 function isCurrent(href, path) {
   if (href === '/#search') return path === '/';
   return path.startsWith(href) || (href === '/state/' && path.startsWith('/territory/'));
@@ -140,6 +198,7 @@ ${years.length ? `<div class="ft-years"><span>Jump to a year</span>${yearPills}<
 <p>Independent site. Not affiliated with the Social Security Administration. Data: SSA baby names from Social Security card applications.</p>
 <p>Names given to fewer than 5 babies in a year are not included by SSA.</p>
 ${through}
+<p class="ft-keys">Tip: use the Left and Right arrow keys to move between pages.</p>
 <p><a class="ft-privacy" href="/privacy/">Privacy</a></p>
 </div></div>
 <div class="ft-theme"><span>Look of the site</span>${themeSwitch('sw-foot')}</div>
@@ -239,6 +298,7 @@ ${getApp('head-app', 'Get app')}
 <main id="main">
 ${body}
 </main>
+${stepNav(path)}
 ${footerHtml()}
 <button type="button" class="sidetab" aria-expanded="false" aria-controls="ns-drawer">${MENU_ICO}<span>Menu</span></button>
 <div class="dw" id="ns-drawer" role="dialog" aria-modal="true" aria-labelledby="dw-title" hidden>
