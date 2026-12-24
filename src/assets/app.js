@@ -255,6 +255,143 @@
       a.addEventListener('pointerdown', arm); a.addEventListener('focus', arm); a.addEventListener('click', arm);
     });
   }
-  function init() { contactLinks(); decorate(); headerSearch(); themeSwitch(); sideMenu(); consent(); }
+  // Get app (PWA install). Chrome/Edge/Android: the browser's own prompt. iPhone/iPad and other browsers: a steps sheet.
+  var installEvt = null;
+  // An earlier install is remembered (ns_installed) so the button stays hidden in the browser tab too;
+  // beforeinstallprompt firing again means the app was removed, so the button comes back.
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); installEvt = e;
+    try { localStorage.removeItem('ns_installed'); } catch (err) {}
+    if (!standalone()) document.documentElement.classList.remove('ns-app');
+  });
+  function standalone() {
+    return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+  function markInstalled() {
+    document.documentElement.classList.add('ns-app');
+    try { localStorage.setItem('ns_installed', '1'); } catch (e) {}
+  }
+  function isIos() {
+    var ua = navigator.userAgent || '';
+    return /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  var SHARE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+  var PLUS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+  var MENU_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="5.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18.5" r="1.3"/></svg>';
+  function installApp() {
+    var root = document.documentElement;
+    var known = false;
+    try { known = localStorage.getItem('ns_installed') === '1'; } catch (e) {}
+    if (standalone() || (known && !installEvt)) root.classList.add('ns-app');
+    var sheet = document.getElementById('ns-app-sheet');
+    window.addEventListener('appinstalled', function () { installEvt = null; markInstalled(); if (sheet) closeSheet(false); });
+    if (!sheet) return;
+    var steps = sheet.querySelector('.as-steps');
+    var opener = null;
+    function triggers() { return document.querySelectorAll('[data-get-app]'); }
+    function setExpanded(v) { var t = triggers(); for (var i = 0; i < t.length; i++) t[i].setAttribute('aria-expanded', v ? 'true' : 'false'); }
+    function fill() {
+      steps.innerHTML = isIos()
+        ? '<li>' + SHARE_SVG + '<span>In Safari, tap the <strong>Share</strong> button (the square with an arrow).</span></li>' +
+          '<li>' + PLUS_SVG + '<span>Scroll down and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</span></li>'
+        : '<li>' + MENU_SVG + '<span>Open your browser menu.</span></li>' +
+          '<li>' + PLUS_SVG + '<span>Choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>. On a computer, you can also use the install icon in the address bar.</span></li>';
+    }
+    function openSheet(from) {
+      opener = from;
+      fill();
+      sheet.hidden = false;
+      setExpanded(true);
+      sheet.querySelector('.as-x').focus({ preventScroll: true });
+    }
+    function closeSheet(back) {
+      if (sheet.hidden) return;
+      sheet.hidden = true;
+      setExpanded(false);
+      if (back === false) return;
+      var shown = function (el) { return !!el && el.getClientRects().length > 0; };
+      var to = shown(opener) ? opener : document.querySelector('.sidetab');
+      if (shown(to)) to.focus({ preventScroll: true });
+      opener = null;
+    }
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      var b = t.closest && t.closest('[data-get-app]');
+      if (b) {
+        e.preventDefault();
+        if (!sheet.hidden) { closeSheet(); return; }
+        if (installEvt) {
+          var ev = installEvt;
+          ev.prompt();
+          ev.userChoice.then(function (r) { if (r && r.outcome === 'accepted') { installEvt = null; markInstalled(); } }, function () {});
+          return;
+        }
+        openSheet(b);
+        return;
+      }
+      if (t.closest && t.closest('[data-as-close]')) { closeSheet(); return; }
+      if (!sheet.hidden && !sheet.contains(t)) closeSheet(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !sheet.hidden) { e.preventDefault(); closeSheet(); }
+    });
+  }
+
+  // Back to top / Go to bottom: two small round buttons, bottom left, shown once the page has been scrolled.
+  function scrollButtons() {
+    var wrap = document.createElement('div');
+    wrap.className = 'scroll-btns';
+    wrap.innerHTML = '<button type="button" class="sb-btn sb-up" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>' +
+      '<button type="button" class="sb-btn sb-down" aria-label="Go to bottom" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>';
+    document.body.appendChild(wrap);
+    var up = wrap.querySelector('.sb-up'), down = wrap.querySelector('.sb-down');
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+    var idleT = null, ticking = false;
+    function wake() {
+      wrap.classList.remove('sb-idle');
+      if (idleT) clearTimeout(idleT);
+      idleT = setTimeout(function () { wrap.classList.add('sb-idle'); }, 2200);
+    }
+    function show(btn, on) {
+      if (btn.hidden === !on) return;
+      if (!on && btn === document.activeElement) {
+        var other = btn === up ? down : up;
+        if (!other.hidden) other.focus({ preventScroll: true });
+        else { var m = document.getElementById('main'); if (m) { m.setAttribute('tabindex', '-1'); m.focus({ preventScroll: true }); } }
+      }
+      btn.hidden = !on;
+    }
+    function update() {
+      ticking = false;
+      var y = window.scrollY || document.documentElement.scrollTop || 0;
+      var vh = window.innerHeight || 800;
+      var left = document.documentElement.scrollHeight - y - vh;
+      show(up, y > vh);
+      show(down, y > 160 && left > vh * 0.6);
+    }
+    function go(top) {
+      var target = top ? 0 : document.documentElement.scrollHeight;
+      window.scrollTo({ top: target, behavior: reduce && reduce.matches ? 'auto' : 'smooth' });
+    }
+    up.addEventListener('click', function () { go(true); });
+    down.addEventListener('click', function () { go(false); });
+    window.addEventListener('scroll', function () {
+      wake();
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+  }
+
+  // Service worker (offline support). Only on https or localhost.
+  function registerSW() {
+    if (!('serviceWorker' in navigator)) return;
+    var h = location.hostname;
+    if (location.protocol !== 'https:' && h !== 'localhost' && h !== '127.0.0.1') return;
+    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {}); });
+  }
+  registerSW();
+
+  function init() { contactLinks(); decorate(); headerSearch(); themeSwitch(); sideMenu(); consent(); installApp(); scrollButtons(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

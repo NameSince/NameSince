@@ -680,3 +680,60 @@ html:not([data-theme="colorful"]) .big-search form:focus-within { box-shadow: 0 
 @media (max-width: 1239px) { .head-ver { left: 74%; font-size: 60px; } }
 @media (max-width: 899px) { .head-ver { left: 47%; font-size: 46px; } }
 @media print { .head-wm { display: none; } }
+
+/* ---------- Get app (PWA install control) ---------- */
+.head-app, .ft-app, .dw-app { -webkit-tap-highlight-color: transparent; }
+.head-app svg, .ft-app svg, .dw-app svg, .as-steps svg, .sb-btn svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.head-app { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-height: 38px; padding: 0 14px 0 11px; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--ink); box-shadow: var(--edge-field); font: 700 13px var(--sans); white-space: nowrap; cursor: pointer; }
+.head-app svg { width: 17px; height: 17px; stroke-width: 2.4; flex: none; }
+.head-app:hover { background: var(--press); }
+.head-app:focus-visible, .ft-app:focus-visible, .dw-app:focus-visible, .as-x:focus-visible, .as-ok:focus-visible, .sb-btn:focus-visible { outline: 3px solid var(--red-ink); outline-offset: 2px; }
+/* Room for Get app: the wide search is a bit narrower, and between 1240 and 1399 the theme switch shows icons only
+   (before this, the last nav link already slid under the search at 1240 to 1300). */
+@media (min-width: 1240px) { .head-search { width: 210px; } }
+@media (min-width: 1240px) and (max-width: 1399px) { .sw-head .th-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .sw-head button { padding: 0; justify-content: center; } }
+@media (min-width: 900px) and (max-width: 999px) { .head-nav .nav { padding: 0 8px; } }
+@media (max-width: 1439px) { .head-app { width: 38px; padding: 0; } .head-app span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+@media (max-width: 899px) { .head-app { display: none; } }
+.dw-app { display: none; }
+@media (max-width: 899px) {
+  .dw-app { display: flex; width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left; margin-top: -8px; }
+}
+.ft-app { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0; border: 0; background: transparent; color: var(--ink); font: 600 15px var(--sans); cursor: pointer; }
+.ft-app svg { width: 17px; height: 17px; stroke-width: 2.4; }
+.ft-app:hover { color: var(--red-ink); text-decoration: underline; text-decoration-thickness: 2px; }
+@media (max-width: 899px) { .ft-app { min-height: 44px; } }
+.ns-app [data-get-app], .ns-app .ft-app-li { display: none !important; }
+@media (display-mode: standalone) { [data-get-app], .ft-app-li { display: none !important; } }
+
+.app-sheet { position: fixed; z-index: 85; left: 12px; right: 12px; bottom: calc(max(var(--tk-h, 0px), env(safe-area-inset-bottom, 0px)) + var(--cb-h, 0px) + 12px); max-width: 420px; margin: 0 auto; padding: 16px 18px 18px; border-radius: 24px; background: var(--surface); color: var(--ink); box-shadow: var(--outline), var(--lift-m); }
+.app-sheet[hidden] { display: none; }
+@media (min-width: 900px) { .app-sheet { left: auto; bottom: auto; top: 96px; right: max(24px, calc((100vw - 1440px) / 2 + 40px)); width: 380px; margin: 0; } }
+.as-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.as-title { margin: 0; font-family: var(--serif); font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1; font-weight: 900; font-size: 22px; line-height: 1.15; color: var(--ink); }
+.as-x { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: #fff; cursor: pointer; }
+.as-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; }
+.as-lead { margin: 8px 0 0; font: 500 15px/1.45 var(--sans); color: var(--muted); }
+.as-steps { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: as; }
+.as-steps li { display: flex; align-items: flex-start; gap: 12px; font: 500 15px/1.45 var(--sans); color: var(--ink); }
+.as-steps svg { width: 36px; height: 36px; flex: none; padding: 7px; border-radius: 12px; background: var(--tint-yellow); stroke-width: 2.2; box-sizing: border-box; }
+.as-steps span { padding-top: 7px; }
+.as-ok { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; margin-top: 16px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font: 700 15px var(--sans); cursor: pointer; }
+.as-ok:hover, .as-x:hover { background: #3a3a3a; }
+
+/* ---------- Back to top / Go to bottom (floating, bottom left) ---------- */
+.scroll-btns { position: fixed; z-index: 60; left: calc(14px + env(safe-area-inset-left, 0px)); bottom: calc(max(var(--tk-h, 0px), env(safe-area-inset-bottom, 0px)) + var(--cb-h, 0px) + 14px); display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+html:has(.cookie-bar:not([hidden])) .scroll-btns { bottom: calc(max(var(--tk-h, 0px), env(safe-area-inset-bottom, 0px)) + var(--cb-h, 0px) + 26px); }
+@media (min-width: 900px) { .scroll-btns { left: calc(20px + env(safe-area-inset-left, 0px)); bottom: calc(max(var(--tk-h, 0px), env(safe-area-inset-bottom, 0px)) + var(--cb-h, 0px) + 20px); } }
+.sb-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: var(--outline), var(--lift-s); cursor: pointer; pointer-events: auto; transition: opacity .35s ease; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.sb-btn[hidden] { display: none; }
+.sb-btn svg { width: 20px; height: 20px; stroke-width: 2.6; }
+.sb-btn:hover { background: var(--press); }
+.sb-idle .sb-btn { opacity: .45; }
+.sb-idle .sb-btn:hover, .sb-idle .sb-btn:focus-visible, .sb-idle .sb-btn:active { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .sb-btn { animation: sb-in .25s ease; }
+  @keyframes sb-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+html.dw-lock .scroll-btns { display: none; }
+@media print { .scroll-btns, .app-sheet, .head-app, .ft-app-li, .dw-app { display: none !important; } }

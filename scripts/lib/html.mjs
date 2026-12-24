@@ -91,6 +91,9 @@ const ICONS = {
   Quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
   About: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
 };
+const APP_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>';
+// Install control (PWA). Visible by default; CSS hides it in an installed app, app.js picks prompt or steps sheet.
+const getApp = (cls, label) => `<button type="button" class="${cls}" data-get-app aria-haspopup="dialog" aria-expanded="false" aria-controls="ns-app-sheet">${APP_ICO}<span>${label}</span></button>`;
 const MENU_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 const CLOSE_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
@@ -130,7 +133,7 @@ function footerHtml() {
 <div class="ft-brand"><a class="brand" href="/" aria-label="NameSince home">${BRAND}</a><p class="ft-tag">How many babies got each name, year by year, since 1880. Straight from SSA baby name records.</p><a class="pill dark" href="/#search">${SEARCH_ICO.replace('<svg', '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"')}Search any name</a></div>
 ${col('c1', 'Explore', [['/#search', 'Search names'], ['/year/', 'Names by year'], ['/state/', 'Names by state'], ['/territory/', 'Territories'], ['/rising/', 'Rising and falling'], ['/rare/', 'Rare names'], ['/boys-vs-girls/', 'Boys vs girls']])}
 ${col('c2', 'Play', [['/generator/', 'Name generator'], ['/quiz/', 'Guess the decade'], ['/turning/', 'Names turning 1 to 100'], ['/turning/30/', 'Turning 30'], ['/turning/40/', 'Turning 40'], ['/turning/50/', 'Turning 50']])}
-${col('c3', 'About', [['/about/', 'About the data'], ['/about/#counts', 'How counts work'], [L ? `/year/${L}/` : '/year/', L ? `Newest data: ${L}` : 'Newest data'], ['/privacy/', 'Privacy']])}
+${col('c3', 'About', [['/about/', 'About the data'], ['/about/#counts', 'How counts work'], [L ? `/year/${L}/` : '/year/', L ? `Newest data: ${L}` : 'Newest data'], ['/privacy/', 'Privacy']]).replace('</ul>', `<li class="ft-app-li">${getApp('ft-app', 'Get the app')}</li></ul>`)}
 </div>
 ${years.length ? `<div class="ft-years"><span>Jump to a year</span>${yearPills}<a class="pill dark ft-top-link" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to top</a></div>` : ''}
 <div class="ft-legal">${MINI_SUN}<div>
@@ -208,6 +211,9 @@ ${CONSENT_JS}
 <meta name="twitter:title" content="${t}">
 <meta name="twitter:description" content="${d}">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/assets/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="NameSince">
 ${FONTS}
 <link rel="stylesheet" href="/assets/style.css">
 ${head}
@@ -226,6 +232,7 @@ ${SITE_VERSION ? `<span class="head-wm" aria-hidden="true"><span class="head-ver
 <button type="submit" aria-label="Search">${SEARCH_ICO}</button>
 </form>
 ${themeSwitch('sw-head')}
+${getApp('head-app', 'Get app')}
 <a class="head-sbtn" href="/#search" aria-label="Search names" aria-expanded="false">${SEARCH_ICO}</a>
 </div>
 </header>
@@ -239,12 +246,30 @@ ${footerHtml()}
 <div class="dw-panel">
 <div class="dw-head"><p class="dw-title" id="dw-title">Menu</p><button type="button" class="dw-x" data-dw-close aria-label="Close menu">${CLOSE_ICO}</button></div>
 <nav aria-label="Menu"><ul class="dw-list">${drawerLinks}</ul></nav>
+${getApp('dw-link dw-app', 'Get the app')}
 <div class="dw-theme"><span>Look of the site</span>${themeSwitch('sw-drawer')}</div>
 <button type="button" class="dw-close" data-dw-close>${CLOSE_ICO}<span>Close</span></button>
 </div>
+</div>
+<div class="app-sheet" id="ns-app-sheet" role="dialog" aria-labelledby="as-title" hidden>
+<div class="as-head"><p class="as-title" id="as-title">Get the NameSince app</p><button type="button" class="as-x" data-as-close aria-label="Close">${CLOSE_ICO}</button></div>
+<p class="as-lead">Add NameSince to your home screen. It opens like an app, no app store needed.</p>
+<ol class="as-steps"></ol>
+<button type="button" class="as-ok" data-as-close>Got it</button>
 </div>
 ${scriptTags}
 </body>
 </html>
 `;
+}
+
+/** /offline/: shown by the service worker when a page is not cached and the network is down. noindex, not in the sitemap. */
+export function offlinePage() {
+  const body = `<section class="sec hero-sec">
+<div class="eyebrow">Offline</div>
+<h1 class="ser h1">No connection right now.</h1>
+<p class="lede">This page is not saved on your device yet. Pages you opened before still work. Connect to the internet and try again.</p>
+<p style="margin-top:22px"><a class="pill dark" href="/">Go to the home page</a></p>
+</section>`;
+  return layout({ title: 'Offline | NameSince', description: 'You are offline. Connect to the internet to look up more baby names.', canonical: '/offline/', head: '<meta name="robots" content="noindex">', body });
 }

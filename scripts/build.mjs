@@ -100,6 +100,20 @@ async function main() {
       perType[type] = pages.length;
       log(`pages/${type}: ${pages.length} files (${Date.now() - t1} ms)`);
     }
+    // PWA offline fallback page (noindex, not in the sitemap)
+    if (typeof h.offlinePage === 'function') {
+      fs.mkdirSync(path.join(outDir, 'offline'), { recursive: true });
+      fs.writeFileSync(path.join(outDir, 'offline/index.html'), h.offlinePage());
+    }
+  }
+
+  // 5b. service worker at the site root (scope /), cache name versioned by package version + build time
+  const swSrc = path.join(root, 'src/sw.js');
+  if (fs.existsSync(swSrc)) {
+    const pkgVersion = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version || '0';
+    const swVersion = `${pkgVersion}-${new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14)}`;
+    fs.writeFileSync(path.join(outDir, 'sw.js'), fs.readFileSync(swSrc, 'utf8').replace('__NS_VERSION__', swVersion));
+    log(`service worker ${swVersion}`);
   }
 
   // 6. JSON
@@ -118,6 +132,7 @@ async function main() {
   fs.writeFileSync(path.join(outDir, '_headers'), [
     '/assets/*', '  Cache-Control: public, max-age=604800', '',
     '/data/*', '  Cache-Control: public, max-age=86400', '',
+    '/sw.js', '  Cache-Control: no-cache', '',
     '/*', '  X-Content-Type-Options: nosniff', '  Referrer-Policy: strict-origin-when-cross-origin', '',
     '/', '  Cache-Control: public, max-age=3600', '',
     '/*/', '  Cache-Control: public, max-age=3600', '',
