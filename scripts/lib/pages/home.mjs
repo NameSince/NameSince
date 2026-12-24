@@ -351,6 +351,30 @@ ${head('Gain')}
   ].map(([u, n, t, d, c]) => `<a class="tile hm-tile ${c}" href="${u}"><span class="ser hm-tn">${n}</span><span><span class="hm-tt">${t}</span><span class="hm-td">${d}</span></span></a>`).join('');
   const explore = `<section class="sec" aria-labelledby="ex-h"><h2 class="ser h2" id="ex-h">Explore</h2><nav class="g6 hm-tiles" aria-labelledby="ex-h">${tiles}</nav></section>`;
 
+  // ---------- boys vs girls ----------
+  const bvM = model.totals.M, bvF = model.totals.F;
+  const bvMax = Math.max(...Array.from(bvM), ...Array.from(bvF));
+  const bvPts = (arr) => Array.from(arr, (v, i) => `${(i / (Y - 1) * 600).toFixed(1)},${(150 - v / bvMax * 140).toFixed(1)}`).join(' ');
+  const bvRatio = (bvM[li] / bvF[li] * 100).toFixed(1);
+  const bvs = `<section class="sec" aria-labelledby="bv-h">
+<div class="card hm-bv">
+<div class="hm-bv-txt">
+<div class="hm-k">Boys vs girls</div>
+<h2 class="ser hm-h2b" id="bv-h">Babies born by sex, ${F0} to ${L}</h2>
+<div class="hm-bv-n">
+<div><div class="ser hm-bv-big">${h.fmt(bvM[li])}</div><div class="hm-fb"><span class="hm-bv-dot b" aria-hidden="true"></span>boys born in ${L}</div></div>
+<div><div class="ser hm-bv-big">${h.fmt(bvF[li])}</div><div class="hm-fb"><span class="hm-bv-dot g" aria-hidden="true"></span>girls born in ${L}</div></div>
+<div><div class="ser hm-bv-big">${bvRatio}</div><div class="hm-fb">boys per 100 girls</div></div>
+</div>
+<p class="hm-fb">As recorded by SSA. <a class="btn hm-bv-go" href="/boys-vs-girls/">See every year</a></p>
+</div>
+<a class="hm-bv-chart" href="/boys-vs-girls/" aria-label="Chart of boys and girls born each year, ${F0} to ${L}. Open the full page.">
+<svg viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline class="g" points="${bvPts(bvF)}"/><polyline class="b" points="${bvPts(bvM)}"/></svg>
+<span class="hm-bv-ax"><span>${F0}</span><span>${L}</span></span>
+</a>
+</div>
+</section>`;
+
   // ---------- quick facts ----------
   let allTop = null, babies = 0;
   for (const r of model.names.values()) if (!allTop || r.total > allTop.total) allTop = r;
@@ -369,7 +393,7 @@ ${fact(h.fmt(latestPairs), `name and sex pairs recorded in ${L}`)}
 </section>`;
 
   const map = stateMapSection(model, h, { title: 'Every state, its favorite name', id: 'hmap' });
-  const body = hero + curveSec + map + top10 + riseBday + born + explore + facts + tickerSection(model, h, L, li);
+  const body = hero + curveSec + bvs + map + top10 + riseBday + born + explore + facts + tickerSection(model, h, L, li);
 
   const jsonld = {
     '@context': 'https://schema.org',
