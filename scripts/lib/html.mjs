@@ -3,7 +3,14 @@
 
 export const SITE = 'https://namesince.com';
 import { readFileSync } from 'node:fs';
-const SITE_VERSION = (() => { try { const v = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version || ''; return v.replace(/\.0$/, ''); } catch { return ''; } })();
+import { execSync } from 'node:child_process';
+// Version shown in the header watermark: package.json major + number of commits, so every deploy bumps it (v2.11, v2.12 ...).
+const SITE_VERSION = (() => {
+  let major = '2';
+  try { major = String(JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version || '2').split('.')[0]; } catch {}
+  try { const n = execSync('git rev-list --count HEAD', { cwd: new URL('../..', import.meta.url), stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); if (/^\d+$/.test(n)) return `${major}.${n}`; } catch {}
+  return major;
+})();
 export const SEX = { F: 'girls', M: 'boys' };
 
 let siteInfo = { latestYear: null, dataDate: null };
