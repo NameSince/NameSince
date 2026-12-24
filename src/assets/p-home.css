@@ -265,6 +265,8 @@ html[data-theme="colorful"] .tk-btn{background:#F6C945;box-shadow:none;color:#1E
 .mk-tag.lo{transform:translate(-50%,10px)}
 .mk-tag.rt{transform:translate(calc(-100% + 14px),calc(-100% - 10px))}.mk-tag.lo.rt{transform:translate(calc(-100% + 14px),10px)}
 .mk-tag.lt{transform:translate(-14px,calc(-100% - 10px))}.mk-tag.lo.lt{transform:translate(-14px,10px)}
+/* low point near an edge: tag above the point (clear of the axis years) */
+.mk-tag.lo.up.rt{transform:translate(calc(-100% + 14px),calc(-100% - 10px))}.mk-tag.lo.up.lt{transform:translate(-14px,calc(-100% - 10px))}
 .mk-ax{position:absolute;bottom:-24px;font:600 12px Inter,sans-serif;color:var(--muted)}
 .mk-ax.l{left:0}.mk-ax.r{right:0}
 .mk-cur{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--text);pointer-events:none}

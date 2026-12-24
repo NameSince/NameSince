@@ -133,8 +133,9 @@ function featuredCard(model, h, slug, sex, L, li, F0, k) {
     for (let i = s; i <= e; i++) { if (arr[i] > arr[pk]) pk = i; if (arr[i] > 0 && (lo < 0 || arr[i] < arr[lo])) lo = i; }
     const pos = (i) => `left:${rd(X(i) / 10)}%;top:${rd(Yv(arr[i]))}%`;
     const side = (i) => { const x = X(i) / 10; return x > 82 ? ' rt' : x < 18 ? ' lt' : ''; };
+    // A low point near either edge puts its tag above the point, so it never covers the axis year under it.
     const lowTag = lo >= 0 && lo !== pk && mx !== mn
-      ? `<span class="mk-dot lo" style="${pos(lo)}"></span><span class="mk-tag lo${side(lo)}" style="${pos(lo)}">Low ${F0 + lo}: ${fmt(arr[lo])}</span>` : '';
+      ? `<span class="mk-dot lo" style="${pos(lo)}"></span><span class="mk-tag lo${side(lo) ? ' up' + side(lo) : ''}" style="${pos(lo)}">Low ${F0 + lo}: ${fmt(arr[lo])}</span>` : '';
     return `<div class="mk-ly ${cls} ${dir}" data-s="${F0 + s}" data-e="${F0 + e}" data-mn="${mn}" data-mx="${mx}">
 <svg viewBox="0 0 1000 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="${line} L1000 ${H} L0 ${H}Z"/><path class="ln" d="${line}"/></svg>
 <span class="mk-dot pk" style="${pos(pk)}"></span><span class="mk-tag pk${side(pk)}" style="${pos(pk)}">Peak ${F0 + pk}: ${fmt(arr[pk])}</span>${lowTag}

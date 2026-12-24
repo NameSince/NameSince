@@ -223,7 +223,7 @@
       var pos = function (i) { return 'left:' + rd(X(i) / 10) + '%;top:' + rd(Yv(arr[i])) + '%'; };
       var side = function (i) { var x = X(i) / 10; return x > 82 ? ' rt' : x < 18 ? ' lt' : ''; };
       var lowTag = lo >= 0 && lo !== pk && mx !== mn
-        ? '<span class="mk-dot lo" style="' + pos(lo) + '"></span><span class="mk-tag lo' + side(lo) + '" style="' + pos(lo) + '">Low ' + (F0 + lo) + ': ' + fmt(arr[lo]) + '</span>' : '';
+        ? '<span class="mk-dot lo" style="' + pos(lo) + '"></span><span class="mk-tag lo' + (side(lo) ? ' up' + side(lo) : '') + '" style="' + pos(lo) + '">Low ' + (F0 + lo) + ': ' + fmt(arr[lo]) + '</span>' : '';
       return '<div class="mk-ly ' + R[1] + ' ' + dir + '" data-s="' + (F0 + s) + '" data-e="' + (F0 + e) + '" data-mn="' + mn + '" data-mx="' + mx + '">'
         + '<svg viewBox="0 0 1000 ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="' + line + ' L1000 ' + H + ' L0 ' + H + 'Z"/><path class="ln" d="' + line + '"/></svg>'
         + '<span class="mk-dot pk" style="' + pos(pk) + '"></span><span class="mk-tag pk' + side(pk) + '" style="' + pos(pk) + '">Peak ' + (F0 + pk) + ': ' + fmt(arr[pk]) + '</span>' + lowTag
