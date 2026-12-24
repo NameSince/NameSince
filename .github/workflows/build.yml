@@ -17,6 +17,8 @@ on:
     - cron: "17 6 2 1 *"   # Jan 2: /turning/{age}/ pages use the build year, so rebuild in the new year
 permissions:
   contents: read
+  pages: write
+  id-token: write
 concurrency:
   group: deploy-namesince
   cancel-in-progress: false
@@ -24,6 +26,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }   # full history so we can tell whether this push changed data/raw/
@@ -50,7 +55,19 @@ jobs:
           if [ "$n" -ge 19500 ]; then echo "::error::dist/ has $n files (limit 19,500). Not deploying."; exit 1; fi
           if [ "$n" -lt 100 ]; then echo "::error::dist/ has only $n files. Something went wrong. Not deploying."; exit 1; fi
 
+      # Live host: GitHub Pages (custom domain namesince.com, set in repo Settings > Pages).
+      - name: Upload site for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+
+      - name: Deploy to GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@v4
+
+      # Optional Cloudflare Pages copy: runs only once CF_API_TOKEN is set as a secret.
       - name: Deploy to Cloudflare Pages
+        if: env.CF_API_TOKEN != ''
+        env: { CF_API_TOKEN: "${{ secrets.CF_API_TOKEN }}" }
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}

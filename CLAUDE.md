@@ -1,6 +1,6 @@
 # NameSince.com: notes for AI sessions
 
-Static site: Node 22 build with zero npm dependencies (`node:` built-ins only, ES modules) that writes pure HTML/CSS/JS to `dist/`. GitHub Actions (`.github/workflows/build.yml`) builds it and deploys to Cloudflare Pages project `namesince`.
+Static site: Node 22 build with zero npm dependencies (`node:` built-ins only, ES modules) that writes pure HTML/CSS/JS to `dist/`. GitHub Actions (`.github/workflows/build.yml`) builds it and deploys to GitHub Pages (custom domain namesince.com; an optional Cloudflare Pages copy, project `namesince`, runs only once the `CF_API_TOKEN` secret is set).
 
 **Read `CONTRACT.md` first.** It defines the module layout, the Model shape, page module return format, design tokens, browser JSON formats and wording. Blueprint: `~/Downloads/NameSince Blueprint v4.pdf` (v4 supersedes v2; adds §12 generator and §13 alive-today estimates).
 
