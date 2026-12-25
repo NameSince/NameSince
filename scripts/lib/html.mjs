@@ -229,10 +229,11 @@ const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<lin
  * head: extra raw HTML for <head> (JSON-LD, page CSS links). bodyClass: class on <body>.
  * Pages put <section class="sec"> blocks in body; layout wraps them in <main id="main">.
  */
-// Owner switch for GA4: opening any page with ?owner-gradi-7429 sets localStorage ns_owner=1 and gtag.js is never
-// loaded again in this browser; ?owner-gradi-7429=off removes the flag. The param is stripped from the address bar; visitors see nothing.
+// Owner switch for GA4 (see CLAUDE.md "Owner switch (GA4)"): opening any page with ?owner-gradi-7429 sets localStorage
+// owner-gradi-7429=1 and gtag.js is never loaded again in this browser; ?owner-gradi-7429=off removes it (and the older
+// ns_owner key). GA also loads only on namesince.com and www.namesince.com, unless localStorage ga-local=1 (browser tests).
 // The flag is read here, before gtag.js is requested (the tag is added by this script instead of a static tag).
-const OWNER_GA_JS = "(function(){var skip=false;try{var k='ns_owner',ls=window.localStorage,m=/[?&]owner-gradi-7429(?:=([^&#]*))?(?:&|$)/.exec(location.search);if(m){if(m[1]==='off')ls.removeItem(k);else ls.setItem(k,'1');if(window.URLSearchParams&&history.replaceState){var p=new URLSearchParams(location.search);p.delete('owner-gradi-7429');var q=p.toString();history.replaceState(history.state,'',location.pathname+(q?'?'+q:'')+location.hash);}}skip=ls.getItem(k)==='1';}catch(e){}if(skip)return;var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=GTM-KPMGBDTW';document.head.appendChild(g);})();";
+const OWNER_GA_JS = "(function(){var skip=false,local=false;try{var k='owner-gradi-7429',ls=window.localStorage,m=/[?&]owner-gradi-7429(?:=([^&#]*))?(?:&|$)/.exec(location.search);if(m){if(m[1]==='off'){ls.removeItem(k);ls.removeItem('ns_owner');}else ls.setItem(k,'1');if(window.URLSearchParams&&history.replaceState){var p=new URLSearchParams(location.search);p.delete('owner-gradi-7429');var q=p.toString();history.replaceState(history.state,'',location.pathname+(q?'?'+q:'')+location.hash);}}skip=ls.getItem(k)==='1'||ls.getItem('ns_owner')==='1';local=ls.getItem('ga-local')==='1';}catch(e){}if(skip)return;if(!/^(www\\.)?namesince\\.com$/.test(location.hostname)&&!local)return;var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=GTM-KPMGBDTW';document.head.appendChild(g);})();";
 
 export function layout({ title, description = '', canonical = '/', body = '', head = '', bodyClass = '', scripts = [] }) {
   const url = canonicalUrl(canonical);

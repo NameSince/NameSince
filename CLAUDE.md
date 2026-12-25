@@ -12,8 +12,18 @@ Static site: Node 22 build with zero npm dependencies (`node:` built-ins only, E
 - **Wording (section 8)**: the footer disclaimer is on every page. Include "Names given to fewer than 5 babies in a year are not included by SSA." Say "babies" or "Social Security card applications". Birthday-counter and count numbers are babies born: **never "alive"**. Only §13 life-table estimates may say alive, always "estimated"/"about" with the Actuarial Study 120 footnote (see CONTRACT.md "Blueprint v4 additions"). Boy/girl numbers say "as recorded by SSA". Exact counts say "were born". Month/day estimates say "about" and carry the estimate note.
 - **No name meanings or origins.** Never merge spelling variants into one total.
 - No SSA logo, no personal info in analytics, secrets only in GitHub secrets (`CF_API_TOKEN`, `CF_ACCOUNT_ID`, `INDEXNOW_KEY`).
-- Owner GA4 switch: open any page with `?owner-gradi-7429` and this browser stores `localStorage.ns_owner = '1'`; from then on gtag.js (GTM-KPMGBDTW) is never requested on this device. `?owner-gradi-7429=off` removes the flag. The check is `OWNER_GA_JS` in `scripts/lib/html.mjs`, which runs before the tag and injects gtag.js itself (so there is no static `<script src=...gtag/js>` tag; keep it that way, a static tag would load before the check). The param is stripped from the address bar with `history.replaceState`; visitors see nothing. If localStorage is blocked, GA4 loads as normal.
+- **Analytics: read "Owner switch (GA4)" below before touching GA4, GTM, the consent block or the page `<head>`.** The tag must only ever load through `OWNER_GA_JS`.
 - Keep dist under 19,500 files. Name pages are the flexible part.
+
+## Owner switch (GA4)
+
+- **What it does:** opening any page with `?owner-gradi-7429` stores `localStorage['owner-gradi-7429'] = '1'` in that browser; from then on gtag.js (GTM-KPMGBDTW) is never added, so there is no request to googletagmanager.com or google-analytics.com and nothing is counted on that device. `?owner-gradi-7429=off` removes the flag (and the older `ns_owner` key, which is still honoured). Links: https://namesince.com/?owner-gradi-7429 and https://namesince.com/?owner-gradi-7429=off. The param is stripped from the address bar with `history.replaceState`; visitors and the owner see nothing.
+- **Where:** `OWNER_GA_JS` in `scripts/lib/html.mjs`, written by `layout()` into every page's `<head>` right after the Consent Mode v2 defaults (`CONSENT_JS`). It is the only thing that adds the gtag.js script; there is no static `<script src=...gtag/js>` tag. `dataLayer` and `gtag()` are always defined (by `CONSENT_JS` and the block after), so code calling them never throws when the tag is skipped. The cookie banner and consent updates in `src/assets/app.js` are unchanged.
+- **Live host only:** the tag loads only on `namesince.com` and `www.namesince.com`. Localhost, the Cloudflare Pages copy (`*.pages.dev`), previews and copies never load it.
+- **Test opt-in:** a browser test that needs GA requests on another host sets `localStorage['ga-local'] = '1'` first (for example in a Playwright init script).
+- **If localStorage is blocked:** the owner flag cannot be read, so GA loads as normal on the live host (and still never off it).
+- **Rule for future work:** every new page, template, 404 or embed must go through `layout()` or carry `OWNER_GA_JS` before the tag would load. Never add a second GA or GTM loader (a static gtag.js tag, a GTM snippet, a first-party sender) that skips this check, and never move the check after the tag.
+- **Verify:** `npm run build:local`, then grep `dist` for `googletagmanager.com/gtag/js`: it must appear only inside `OWNER_GA_JS`. In headless Chrome, count requests to googletagmanager.com and google-analytics.com: live host (or `page.route` emulating it) loads the tag; `?owner-gradi-7429` then two other pages give 0; `?owner-gradi-7429=off` loads it again; localhost without `ga-local` gives 0.
 
 ## Commands
 
