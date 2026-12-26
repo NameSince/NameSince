@@ -249,12 +249,6 @@
     });
   }
 
-  function contactLinks() {
-    document.querySelectorAll('a.ft-contact[data-u]').forEach(function (a) {
-      function arm() { a.href = 'mai' + 'lto:' + a.getAttribute('data-u') + '@' + a.getAttribute('data-d') + '?subject=' + encodeURIComponent('Hello from NameSince'); }
-      a.addEventListener('pointerdown', arm); a.addEventListener('focus', arm); a.addEventListener('click', arm);
-    });
-  }
   // Get app (PWA install). Chrome/Edge/Android: the browser's own prompt. iPhone/iPad and other browsers: a steps sheet.
   var installEvt = null;
   // An earlier install is remembered (ns_installed) so the button stays hidden in the browser tab too;
@@ -435,6 +429,6 @@
   }
   registerSW();
 
-  function init() { contactLinks(); decorate(); headerSearch(); themeSwitch(); sideMenu(); consent(); installApp(); scrollButtons(); stepButtons(); arrowKeys(); }
+  function init() { decorate(); headerSearch(); themeSwitch(); sideMenu(); consent(); installApp(); scrollButtons(); stepButtons(); arrowKeys(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

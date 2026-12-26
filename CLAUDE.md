@@ -13,6 +13,7 @@ Static site: Node 22 build with zero npm dependencies (`node:` built-ins only, E
 - **No name meanings or origins.** Never merge spelling variants into one total.
 - No SSA logo, no personal info in analytics, secrets only in GitHub secrets (`CF_API_TOKEN`, `CF_ACCOUNT_ID`, `INDEXNOW_KEY`).
 - **Analytics: read "Owner switch (GA4)" below before touching GA4, GTM, the consent block or the page `<head>`.** The tag must only ever load through `OWNER_GA_JS`.
+- **Contact address: `hello@namesince.com`** (owner 2026-12-25; it replaced the old ArtivicoLab Gmail address). Always a plain `mailto:` link: the footer (`html.mjs`, the sign line after "Made by Artivico Lab", the address as the link text) and the privacy page (`#contact`). Use no other address; `grep -rE "artivicolab[@]gmail" scripts src dist` prints nothing.
 - Keep dist under 19,500 files. Name pages are the flexible part.
 
 ## Owner switch (GA4)
