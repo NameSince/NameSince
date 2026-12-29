@@ -96,5 +96,6 @@ jobs:
 
       - name: Ping IndexNow
         if: github.event_name == 'push' && steps.data.outputs.changed == 'true'
+        continue-on-error: true
         run: node scripts/indexnow.mjs   # never fails the job; the site is already live
         env: { INDEXNOW_KEY: "${{ secrets.INDEXNOW_KEY }}" }

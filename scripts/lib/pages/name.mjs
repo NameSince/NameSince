@@ -120,7 +120,7 @@ function page(ctx, rec) {
   // ---- fact sentences (plain text, what search engines show) ----
   const peakSentence = `${N} peaked in ${rec.peakYear} with ${fmt(rec.peakCount)} babies.`;
   const peakHtml1 = `${eN} peaked in ${h.yearLink(rec.peakYear)} with ${fmt(rec.peakCount)} babies.`;
-  let rankSentence, rankHtml;
+  let rankSentence, rankHtml, latestSentence = '';
   if (latest > 0) {
     const r = [];
     const order = rankOf[dom] ? [dom, other] : [other, dom];
@@ -128,6 +128,9 @@ function page(ctx, rec) {
     const sexNote = r.length > 1 ? ' (as recorded by SSA)' : '';
     if (!r.length) r.push('outside the ranks');
     rankSentence = `In ${latestYear} it ranked ${r.join(' and ')}${sexNote}.`;
+    latestSentence = r[0] === 'outside the ranks'
+      ? `In ${latestYear}, ${fmt(latest)} were born.`
+      : `In ${latestYear}, ${fmt(latest)} were born, ranking ${r.join(' and ')}${sexNote}.`;
     rankHtml = `In ${h.yearLink(latestYear)}, ${fmt(latest)} babies named ${eN} were born, ranking ${r.join(' and ')}${sexNote}.`;
   } else {
     const lastYear = lastUsedYear(rec, li, firstYear);
@@ -141,13 +144,32 @@ function page(ctx, rec) {
   const runHtml = run >= 2 ? ` It has been the #1 name for ${sexWord[dom]} ${run} years in a row.` : '';
   const facts = [`Since ${rec.first}, ${fmt(rec.total)} babies named ${eN} were born, as counted on Social Security card applications.`];
   if (both) facts.push(`${eN} is given to both boys and girls: ${pct(rec.totalF, rec.total)} girls and ${pct(rec.totalM, rec.total)} boys, as recorded by SSA.`);
+  // "About 1 in every N": the latest year's count against all babies of that sex in SSA's data
+  // (model.totals = every baby in the yob file after the junk filter, so names under 5 are not in it).
+  const shareSexes = latest > 0
+    ? ['F', 'M'].filter((s) => (s === 'F' ? latestF : latestM) > 0 && (s === dom || both || !(dom === 'F' ? latestF : latestM)))
+    : [];
+  shareSexes.sort((a, b) => (a === dom ? -1 : b === dom ? 1 : 0));
+  const oneIn = shareSexes.map((s) => {
+    const c = s === 'F' ? latestF : latestM;
+    return `1 in every ${fmt(Math.max(1, Math.round(model.totals[s][li] / c)))} baby ${sexWord[s]}`;
+  });
+  const shareTail = oneIn.length > 1
+    ? `about ${oneIn.join(' and ')} were named ${N}, as recorded by SSA.`
+    : `about ${oneIn[0]} recorded by SSA was named ${N}.`;
+  const shareSentence = oneIn.length ? `That year ${shareTail}` : '';
+  if (oneIn.length) facts.push(esc(`In ${latestYear}, ${shareTail}`));
   const countLead = `${fmt(rec.total)} babies named ${N} were born in the US since ${rec.first} (SSA).`;
-  const description = `${countLead} ${peakSentence} ${rankSentence}`;
+  let description = `${countLead} ${peakSentence} ${rankSentence}`;
+  if (latest > 0) {
+    description = `${countLead} ${latestSentence} ${peakSentence}`;
+    if (description.length > 165) description = `${countLead} ${latestSentence}`;
+  }
   const tBase = `${N} name popularity: ${fmt(rec.total)} US babies since ${rec.first}`;
   const title = tBase.length + 12 <= 62 ? `${tBase} | NameSince` : tBase;
   const qa = `<section class="sec nm-sec-tight"><div class="card nm-qa">
 <h2 class="nm-card-h">How many babies named ${eN} were born in the US?</h2>
-<p>${fmt(rec.total)} babies named ${eN} were born in the United States from ${rec.first} to ${latestYear}, counted on Social Security card applications. ${latest > 0 ? `In ${latestYear} alone, ${fmt(latest)} were born.` : ''}</p>
+<p>${fmt(rec.total)} babies named ${eN} were born in the United States from ${rec.first} to ${latestYear}, counted on Social Security card applications. ${latest > 0 ? `In ${latestYear} alone, ${fmt(latest)} were born.` : ''}${shareSentence ? ' ' + esc(shareSentence) : ''}</p>
 <p class="small">This counts babies born in the US. It is not a count of everyone with the name today, and there is no worldwide count in this data.</p>
 </div></section>`;
 

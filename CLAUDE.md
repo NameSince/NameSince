@@ -38,3 +38,11 @@ node scripts/indexnow.mjs   # post-deploy ping; reads dist/build-meta.json {urls
 ## Name page titles (Search Console, 2026-12-29)
 
 Most search impressions are "how many people are named X" / "how many X are in the world" (position about 7 on mobile, CTR near 0). So the name page `<title>` and description lead with the count: "Noah name popularity: 534,622 US babies since 1880 | NameSince" (the brand is dropped when the title would run past about 62 characters), and a "How many babies named X were born in the US?" card (`.nm-qa`) answers it, saying it counts US babies born, not everyone with the name today, and has no worldwide count. Keep the count in the title; recheck CTR in Search Console after a few weeks.
+
+## IndexNow
+
+- **Key:** the GitHub secret `INDEXNOW_KEY` (32 lowercase hex characters). Every CI build gets it as an env var, and `build.mjs` writes `dist/<key>.txt` containing exactly the key (no newline), served at `https://namesince.com/<key>.txt`. A local build without the env var writes no key file; that is fine (localhost is never pinged). Changing the secret changes the key file on the next deploy.
+- **When it pings:** only a push that changed `data/raw/` (new SSA data, about once a year), after the deploy. Code pushes, manual runs and the monthly re-deploys do not ping.
+- **What it sends:** every URL in `dist/build-meta.json` `urls` (the sitemap list, about 17,300 in December 2026), in POSTs of at most 10,000 (IndexNow's per-request limit) to `api.indexnow.org`. A full resend is right there, since new data changes every page.
+- **Never fails the deploy:** the script always exits 0 and the step has `continue-on-error: true`.
+- **Dry run:** `INDEXNOW_KEY=<key> node --input-type=module -e "globalThis.fetch=async(u,o)=>{const b=JSON.parse(o.body);console.log(b.keyLocation,b.urlList.length);return {status:202}}; await import('./scripts/indexnow.mjs')"` (needs a built `dist/`).
