@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadModel, NAME_PAGE_TARGET, trimPageSlugs } from './lib/data.mjs';
 import { runChecks, checkFileCount, FILE_LIMIT } from './lib/checks.mjs';
+import { loadLifeTables, addAlive } from './lib/alive.mjs';
 import { writeJson, shardKey } from './lib/json.mjs';
 import { writeSitemaps } from './lib/sitemap.mjs';
 
@@ -45,6 +46,10 @@ async function main() {
   // 1. model
   const model = await loadModel({ rawDir: 'data/raw', allowMissingStates, namePageTarget: NAME_PAGE_TARGET, log });
   log(`model: ${model.firstYear}-${model.latestYear}, ${model.names.size} names, ${model.pageSlugs.size} page slugs, states: ${model.states ? model.states.size : 'none'}`);
+
+  // 1b. §13 alive-today estimates (off when the life table file is absent)
+  const lt = loadLifeTables();
+  if (lt) { addAlive(model, lt); log(`alive estimates: on (life tables, reference year ${model.aliveRef})`); } else log('alive estimates: off (no life table file)');
 
   // 2. checks
   const errors = runChecks(model);

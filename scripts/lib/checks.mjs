@@ -21,6 +21,7 @@ export function runChecks(model) {
   const leaked = filter.filter(f => model.names.has(f));
   if (leaked.length) errors.push(`Filtered names still present: ${leaked.join(', ')}`);
   for (const [slug, rec] of model.names) if (!/^[a-z]{2,}$/.test(slug) || !/^[A-Za-z]{2,}$/.test(rec.name)) { errors.push(`Bad name in model: ${rec.name}`); break; }
+  for (const rec of model.names.values()) if (rec.alive && !(rec.alive.n <= rec.total)) { errors.push(`Alive estimate for ${rec.name} (${Math.round(rec.alive.n)}) is more than total babies (${rec.total}).`); break; }
   return errors;
 }
 
