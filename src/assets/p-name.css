@@ -167,3 +167,5 @@ html[data-theme="normal"] .page-name .nm-table th { border-bottom-width: 2px; }
   .page-name .nm-rank { transition: none; }
   .page-name .nm-rank:hover { transform: none; }
 }
+.page-name .nm-qa p { margin: 0 0 8px; }
+.page-name .nm-qa p:last-child { margin-bottom: 0; }

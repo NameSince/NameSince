@@ -141,7 +141,15 @@ function page(ctx, rec) {
   const runHtml = run >= 2 ? ` It has been the #1 name for ${sexWord[dom]} ${run} years in a row.` : '';
   const facts = [`Since ${rec.first}, ${fmt(rec.total)} babies named ${eN} were born, as counted on Social Security card applications.`];
   if (both) facts.push(`${eN} is given to both boys and girls: ${pct(rec.totalF, rec.total)} girls and ${pct(rec.totalM, rec.total)} boys, as recorded by SSA.`);
-  const description = `${peakSentence} ${rankSentence} See every year since ${rec.first}.`;
+  const countLead = `${fmt(rec.total)} babies named ${N} were born in the US since ${rec.first} (SSA).`;
+  const description = `${countLead} ${peakSentence} ${rankSentence}`;
+  const tBase = `${N} name popularity: ${fmt(rec.total)} US babies since ${rec.first}`;
+  const title = tBase.length + 12 <= 62 ? `${tBase} | NameSince` : tBase;
+  const qa = `<section class="sec nm-sec-tight"><div class="card nm-qa">
+<h2 class="nm-card-h">How many babies named ${eN} were born in the US?</h2>
+<p>${fmt(rec.total)} babies named ${eN} were born in the United States from ${rec.first} to ${latestYear}, counted on Social Security card applications. ${latest > 0 ? `In ${latestYear} alone, ${fmt(latest)} were born.` : ''}</p>
+<p class="small">This counts babies born in the US. It is not a count of everyone with the name today, and there is no worldwide count in this data.</p>
+</div></section>`;
 
   // ---- hero ----
   const sexChip = both
@@ -318,11 +326,12 @@ ${tilesHtml}
 ${bday}
 ${pairHtml}
 ${peakSec}
+${qa}
 <section class="sec nm-sec-tight"><ul class="nm-facts small">${facts.map((f) => `<li>${f}</li>`).join('')}</ul>
 <p class="small">Names given to fewer than 5 babies in a year are not included by SSA. Early years are low because many people born before 1937 never applied for a Social Security card.</p></section>`;
 
   return h.layout({
-    title: `${N}: baby name popularity since ${rec.first} | NameSince`,
+    title,
     description,
     canonical: url,
     head: '<link rel="stylesheet" href="/assets/p-name.css">\n' + crumbs,

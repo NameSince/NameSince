@@ -34,3 +34,7 @@ npm run build         # strict, as CI runs it (fails without namesbystate.zip)
 npm run serve         # http://localhost:8090
 node scripts/indexnow.mjs   # post-deploy ping; reads dist/build-meta.json {urls}; no-op without INDEXNOW_KEY
 ```
+
+## Name page titles (Search Console, 2026-12-29)
+
+Most search impressions are "how many people are named X" / "how many X are in the world" (position about 7 on mobile, CTR near 0). So the name page `<title>` and description lead with the count: "Noah name popularity: 534,622 US babies since 1880 | NameSince" (the brand is dropped when the title would run past about 62 characters), and a "How many babies named X were born in the US?" card (`.nm-qa`) answers it, saying it counts US babies born, not everyone with the name today, and has no worldwide count. Keep the count in the title; recheck CTR in Search Console after a few weeks.
