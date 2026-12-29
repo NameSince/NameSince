@@ -1,4 +1,5 @@
 // /about/: where the data comes from and how to read it.
+import { ALIVE_NOTE } from '../alive.mjs';
 const PCSS = '<link rel="stylesheet" href="/assets/p-quiz.css">';
 const DOTS = ['#F6C945', '#F7BFD6', '#7FC19A', '#F39A2B'];
 
@@ -19,6 +20,14 @@ export function render(model, h) {
   const terr = model.territories
     ? `<p class="body"><strong>Territory data</strong>: Puerto Rico, and Guam, USVI, American Samoa and N. Mariana Islands (combined by SSA), with data since 1998. SSA publishes territory data separately; these babies are not in the national totals. See <a href="/territory/">territories</a>.</p>`
     : '';
+  const alive = model.aliveRef && [...model.names.values()].some((r) => r.alive);
+  const AS120 = 'https://www.ssa.gov/oact/NOTES/as120/LifeTables_Body.html';
+  const lifeSrc = alive
+    ? `<p class="body"><strong>Life tables</strong>: the estimates of people alive today use the cohort life tables in SSA Actuarial Study 120 (<a href="${AS120}" rel="noopener">Life Tables for the United States Social Security Area 1900-2100</a>), Table 7: for each birth decade and sex, how many of every 100,000 babies are expected to survive to each age.</p>`
+    : '';
+  const people = alive
+    ? `<p class="body">For the <a href="/oldest-names/">oldest names</a> and <a href="/youngest-names/">youngest names</a>, NameSince estimates how many people with a name are alive in ${model.aliveRef}: each year's babies with the name, times the share of babies born that year expected to survive to ${model.aliveRef} (girls and boys separately, as recorded by SSA). These are estimates, always shown as "about" or "estimated". They do not count immigration, emigration or name changes, and early years are low because many people born before 1937 never applied for a card.</p><p class="note">${h.esc(ALIVE_NOTE)}</p>`
+    : '<p class="body">These are counts of babies born in a year, not of people today. NameSince does not estimate how many people with a name are living.</p>';
   const body = `<section class="sec ab-hero">
 <div class="eyebrow">About the data</div>
 <h1 class="ser h1">Just the <span class="qz-yel">numbers</span>.</h1>
@@ -34,6 +43,7 @@ export function render(model, h) {
 <li class="body"><a href="${LIM}" rel="noopener"><strong>State data</strong></a>: the same for each of the 50 states and DC, from 1910.</li>
 </ul>
 ${terr}
+${lifeSrc}
 <p class="body">The data currently runs from ${F} through ${L}. SSA updates it once a year, usually around Mother's Day in May, and NameSince is rebuilt each May when the new year comes out.</p>
 </div>
 <div class="card ab-card">
@@ -45,7 +55,7 @@ ${terr}
 <div class="card ab-card ab-side ab-yel">
 <h2 class="ser ab-h ab-hs">Estimates</h2>
 <p class="body">Yearly counts are exact: they say how many babies "were born" with a name in a year, as recorded in Social Security card applications. Birthday numbers for a month or a day are estimates. They spread each year's births evenly (the year's count divided by 12 for a month, or by 365 for a day), and they always say "about".</p>
-<p class="body">These are counts of babies born in a year, not of people today. NameSince does not estimate how many people with a name are living.</p>
+${people}
 </div>
 <div class="card ab-card ab-side ab-pink">
 <h2 class="ser ab-h ab-hs">No name meanings</h2>

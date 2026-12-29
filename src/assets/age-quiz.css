@@ -1,0 +1,11 @@
+/* /age-quiz/ additions on top of p-quiz.css (same card, choices and verdict look). */
+.aq-unit { font: 700 13px/1 var(--sans); letter-spacing: .02em; }
+.aq-keys { margin: 12px 0 0; }
+.aq-examples { margin-top: 24px; }
+.aq-ex { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: 4px 24px; }
+.aq-ex-li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 2px dashed var(--dash); }
+.aq-ex-li a { font: 900 22px/1.3 var(--serif); color: var(--red-ink); min-height: 44px; display: inline-flex; align-items: center; align-self: flex-start; }
+.aq-ex-age { font: 700 16px var(--sans); color: var(--ink); }
+.aq-ex-n { margin: 0; }
+.aq-foot { margin: 20px 0 0; color: var(--on-bg); max-width: 60em; }
+@media (max-width: 899px) { .aq-unit { font-size: 12px; } }

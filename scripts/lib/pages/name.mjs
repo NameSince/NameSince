@@ -2,6 +2,7 @@
 // render(model, h) -> [{ path, html, url, lastmod, sitemap }]
 import { doubleMetaphone } from '../metaphone.mjs';
 import { nameChart, drawnSexes } from '../chart.mjs';
+import { aboutCount, ALIVE_NOTE } from '../alive.mjs';
 
 const SIMILAR_SPELLINGS_MAX = 12;
 const SIMILAR_PEAK_MAX = 8;
@@ -160,18 +161,39 @@ function page(ctx, rec) {
   const shareSentence = oneIn.length ? `That year ${shareTail}` : '';
   if (oneIn.length) facts.push(esc(`In ${latestYear}, ${shareTail}`));
   const countLead = `${fmt(rec.total)} babies named ${N} were born in the US since ${rec.first} (SSA).`;
+  // §13 alive-today estimate (life tables); absent -> page renders exactly as before
+  const al = rec.alive && model.aliveRef ? rec.alive : null;
+  const alFew = al ? al.n < 10 : false;
+  const alAbout = al ? aboutCount(al.n) : '';
+  const alAvg = al ? Math.round(al.avg) : 0;
+  // Questions in the words people search with (Search Console, 2026-12-29), each answered right under it.
   let description = `${countLead} ${peakSentence} ${rankSentence}`;
-  if (latest > 0) {
+  if (al && !alFew) {
+    description = `How many people are named ${N}? About ${alAbout} in the US are estimated alive today, average age ${alAvg}. ${fmt(rec.total)} babies named ${N} were born since ${rec.first}.`;
+    if (latest > 0 && description.length + latestSentence.length + 1 <= 175) description += ` ${latestSentence}`;
+  } else if (latest > 0) {
     description = `${countLead} ${latestSentence} ${peakSentence}`;
     if (description.length > 165) description = `${countLead} ${latestSentence}`;
   }
-  const tBase = `${N} name popularity: ${fmt(rec.total)} US babies since ${rec.first}`;
-  const title = tBase.length + 12 <= 62 ? `${tBase} | NameSince` : tBase;
+  const tQ = `How many people are named ${N}? ${N} name popularity`;
+  const tBase = al && !alFew ? tQ : `${N} name popularity: ${fmt(rec.total)} US babies since ${rec.first}`;
+  const title = tBase.length + 12 <= 64 ? `${tBase} | NameSince` : tBase;
+  const qas = [];
+  if (al) qas.push([`How many people are named ${N}?`, alFew
+    ? `Fewer than 10 people named ${N} are estimated to be alive in the US today.`
+    : `About ${alAbout} people named ${N} are estimated to be alive in the US today. Their estimated average age is ${alAvg} (median ${al.median}).`, ALIVE_NOTE]);
+  qas.push([`How many ${Ns} are there in the world?`, al && !alFew
+    ? `There is no worldwide count of ${Ns}. SSA data covers the US only: about ${alAbout} people named ${N} are estimated to be alive in the US today, and ${fmt(rec.total)} babies named ${N} were born there since ${rec.first}.`
+    : `There is no worldwide count of ${Ns}. SSA data covers the US only: ${fmt(rec.total)} babies named ${N} were born there since ${rec.first}.`]);
+  qas.push([latest > 0 ? `How many babies were named ${N} in ${latestYear}?` : `How many babies were named ${N}?`,
+    `${latest > 0 ? `In ${latestYear}, ${fmt(latest)} babies named ${N} were born in the US. ` : ''}Since ${rec.first}, ${fmt(rec.total)} babies named ${N} were born, counted on Social Security card applications.`]);
+  qas.push([`How popular is the name ${N}?`, `${latest > 0 ? rankSentence.replace(/^In (\d+) it/, `In $1 ${N}`) : rankSentence} ${peakSentence}`]);
+  if (shareSentence) qas.push([`How common is the name ${N}?`, `In ${latestYear}, ${shareTail}`]);
   const qa = `<section class="sec nm-sec-tight"><div class="card nm-qa">
-<h2 class="nm-card-h">How many babies named ${eN} were born in the US?</h2>
-<p>${fmt(rec.total)} babies named ${eN} were born in the United States from ${rec.first} to ${latestYear}, counted on Social Security card applications. ${latest > 0 ? `In ${latestYear} alone, ${fmt(latest)} were born.` : ''}${shareSentence ? ' ' + esc(shareSentence) : ''}</p>
-<p class="small">This counts babies born in the US. It is not a count of everyone with the name today, and there is no worldwide count in this data.</p>
+${qas.map(([q, a, note], i) => `<h2 class="nm-card-h${i ? ' nm-qa-h2' : ''}">${esc(q)}</h2>
+<p>${esc(a)}</p>${note ? `\n<p class="small nm-alive-note">${esc(note)}</p>` : ''}`).join('\n')}
 </div></section>`;
+  const faqLd = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qas.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })}</script>`;
 
   // ---- hero ----
   const sexChip = both
@@ -194,7 +216,8 @@ function page(ctx, rec) {
 <div class="card nm-total">
 <div class="nm-k">Since ${rec.first}</div>
 <div class="ser nm-total-n">${fmt(rec.total)}</div>
-<p class="small">babies named ${eN} were born · first recorded ${rec.first} · ${split}</p>
+<p class="small">babies named ${eN} were born · first recorded ${rec.first} · ${split}</p>${al ? `
+<p class="small nm-total-alive">${alFew ? 'fewer than 10 estimated alive today' : `about ${alAbout} estimated alive today, average age ${alAvg}`}</p>` : ''}
 <button type="button" class="share-btn pill" data-share-text="${esc(shareTotal)}" data-share-url="https://namesince.com${url}">Share</button>
 </div>
 </section>`;
@@ -356,7 +379,7 @@ ${qa}
     title,
     description,
     canonical: url,
-    head: '<link rel="stylesheet" href="/assets/p-name.css">\n' + crumbs,
+    head: '<link rel="stylesheet" href="/assets/p-name.css">\n' + crumbs + '\n' + faqLd,
     body,
     bodyClass: 'page-name',
     scripts: ['/assets/scrub.js', '/assets/chart.js', '/assets/birthday.js'],

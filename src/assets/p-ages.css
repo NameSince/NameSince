@@ -1,0 +1,11 @@
+/* /oldest-names/ and /youngest-names/ (on top of p-rising.css list cards) */
+.ag-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 2px #1E1E1E; flex: none; }
+.lc .lc-c.ag-n { width: 96px; }
+.lc .lc-cols .lc-c { white-space: normal; line-height: 1.2; }
+.lc div.row { cursor: default; }
+@media (max-width: 520px) {
+  .lc .lc-c { width: 52px; font-size: 14px; }
+  .lc .lc-c.ag-n { width: 80px; }
+  .lc .lc-cols { gap: 8px; font-size: 11px; }
+  .lc .row { gap: 8px; }
+}

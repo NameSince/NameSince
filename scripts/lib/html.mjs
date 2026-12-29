@@ -2,7 +2,7 @@
 // API (see CONTRACT.md): layout, esc, fmt, plural, nameLink, nameHref, yearLink, stateLink, SEX, setSiteInfo, SITE.
 
 export const SITE = 'https://namesince.com';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 // Version shown in the header watermark: package.json major + number of commits, so every deploy bumps it (v2.11, v2.12 ...).
 const SITE_VERSION = (() => {
@@ -12,6 +12,8 @@ const SITE_VERSION = (() => {
   return major;
 })();
 export const SEX = { F: 'girls', M: 'boys' };
+// §13 age pages exist only when the life table file does (scripts/lib/pages/ages.mjs renders nothing without it).
+const HAS_AGES = existsSync(new URL('../../data/raw/lifetables/as120-table7-lx.csv', import.meta.url));
 
 let siteInfo = { latestYear: null, dataDate: null };
 /** Build calls this once after loading the model so the footer can say "Data through {latestYear}". */
@@ -189,8 +191,8 @@ function footerHtml() {
 <div class="ft-card">
 <div class="ft-top">
 <div class="ft-brand"><a class="brand" href="/" aria-label="NameSince home">${BRAND}</a><p class="ft-tag">How many babies got each name, year by year, since 1880. Straight from SSA baby name records.</p><a class="pill dark" href="/#search">${SEARCH_ICO.replace('<svg', '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"')}Search any name</a></div>
-${col('c1', 'Explore', [['/#search', 'Search names'], ['/year/', 'Names by year'], ['/state/', 'Names by state'], ['/territory/', 'Territories'], ['/rising/', 'Rising and falling'], ['/rare/', 'Rare names'], ['/boys-vs-girls/', 'Boys vs girls']])}
-${col('c2', 'Play', [['/generator/', 'Name generator'], ['/quiz/', 'Guess the decade'], ['/turning/', 'Names turning 1 to 100'], ['/turning/30/', 'Turning 30'], ['/turning/40/', 'Turning 40'], ['/turning/50/', 'Turning 50']])}
+${col('c1', 'Explore', [['/#search', 'Search names'], ['/year/', 'Names by year'], ['/state/', 'Names by state'], ['/territory/', 'Territories'], ['/rising/', 'Rising and falling'], ['/rare/', 'Rare names'], ...(HAS_AGES ? [['/oldest-names/', 'Oldest names'], ['/youngest-names/', 'Youngest names']] : []), ['/boys-vs-girls/', 'Boys vs girls']])}
+${col('c2', 'Play', [['/generator/', 'Name generator'], ['/quiz/', 'Guess the decade'], ['/age-quiz/', 'Guess the age'], ['/turning/', 'Names turning 1 to 100'], ['/turning/30/', 'Turning 30'], ['/turning/40/', 'Turning 40'], ['/turning/50/', 'Turning 50']])}
 ${col('c3', 'About', [['/about/', 'About the data'], ['/about/#counts', 'How counts work'], [L ? `/year/${L}/` : '/year/', L ? `Newest data: ${L}` : 'Newest data'], ['/privacy/', 'Privacy']]).replace('</ul>', `<li class="ft-app-li">${getApp('ft-app', 'Get the app')}</li></ul>`)}
 </div>
 ${years.length ? `<div class="ft-years"><span>Jump to a year</span>${yearPills}<a class="pill dark ft-top-link" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to top</a></div>` : ''}

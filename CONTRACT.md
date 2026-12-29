@@ -19,8 +19,9 @@ scripts/lib/chart.mjs            export function nameChart(series, opts) -> inli
 scripts/lib/metaphone.mjs        export function doubleMetaphone(word) -> [primary, secondary]
 scripts/lib/pages/home.mjs       export function render(model, h) -> [{path, html}]
 scripts/lib/pages/name.mjs       export function render(model, h) -> [{path, html}]
-scripts/lib/pages/year.mjs       ...  (also state.mjs, rising.mjs, rare.mjs, quiz.mjs, about.mjs, turning.mjs, notfound.mjs)
-scripts/lib/json.mjs             export function writeJson(model, outDir) -> writes /data/search/*.json, /data/birthday.json, /data/quiz.json
+scripts/lib/pages/year.mjs       ...  (also state.mjs, rising.mjs, rare.mjs, quiz.mjs, about.mjs, turning.mjs, notfound.mjs, ages.mjs)
+scripts/lib/alive.mjs            §13 life tables: loadLifeTables, survival, addAlive, aboutCount, ALIVE_NOTE
+scripts/lib/json.mjs             export function writeJson(model, outDir) -> writes /data/search/*.json, /data/birthday.json, /data/quiz.json, /data/age-quiz.json ({ ref, pool: [[name, slug, medianAge, aliveAbout]] }, only with alive estimates)
 scripts/lib/sitemap.mjs          export function writeSitemaps(urls, outDir, siteUrl='https://namesince.com')  urls=[{loc, lastmod}]
 scripts/indexnow.mjs             post-deploy ping
 src/assets/*                     copied verbatim to dist/assets/ (style.css, app.js, search.js, birthday.js, quiz.js, favicon.svg, optional hero.webp)
@@ -121,7 +122,7 @@ Total files in dist < 19,500 (check after write; exit 1 if over). Name pages are
 
 - **§12 Name generator** at `/generator/`: browser-only, rule-based, no AI, every result a real SSA name with its real count; data in `/data/gen/*`, under 2 MB total, split by letter. Files: `scripts/lib/pages/generator.mjs`, `src/assets/generator.js`, `src/assets/generator.css`.
 - **Territories**: `data/raw/YYYY/namesbyterritory.zip` (PR.TXT, TR.TXT, 1998+). Pages under `/territory/`. Never added to national totals.
-- **§13 Alive today / average age** (needs owner-saved HTML in `data/raw/lifetables/` and `data/raw/births/`; feature stays off until those exist). Pages `/oldest-names/`, `/youngest-names/`, age quiz.
+- **§13 Alive today / average age** (on since 2026-12-29): source is the owner's PDF of SSA Actuarial Study 120 (`data/raw/lifetables/as120.pdf`), Table 7 cohort life tables, extracted once to `data/raw/lifetables/as120-table7-lx.csv` by `scripts/extract-lifetables.mjs`. No births page is needed: each name's shares come from the name data itself. `scripts/lib/alive.mjs` sets `rec.alive = { n, F, M, avg, median }` and `model.aliveRef` (build year); the feature turns itself off when the CSV is absent. Pages `/oldest-names/`, `/youngest-names/` (`scripts/lib/pages/ages.mjs`, `src/assets/p-ages.css`), age quiz `/age-quiz/`. See CLAUDE.md "Alive-today estimates (§13)".
 - **"Alive" wording, precise rule:** birthday counter (§11) numbers are babies born — never "alive". Only §13 estimates may say alive, and always as "estimated" / "about", with the footnote: "Estimate using SSA baby names and SSA cohort life tables (Actuarial Study 120). Does not count immigration, emigration or name changes." Build fails if any alive estimate exceeds total babies for that name.
 
 ## Search shard splitting (2026-12-23)

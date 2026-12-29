@@ -169,3 +169,5 @@ html[data-theme="normal"] .page-name .nm-table th { border-bottom-width: 2px; }
 }
 .page-name .nm-qa p { margin: 0 0 8px; }
 .page-name .nm-qa p:last-child { margin-bottom: 0; }
+.page-name .nm-qa .nm-qa-h2 { margin-top: 18px; }
+.page-name .nm-total .nm-total-alive { margin: -8px 0 14px; font-weight: 700; overflow-wrap: anywhere; }

@@ -1,4 +1,4 @@
-// Browser data files: /data/search/xx.json, /data/birthday.json, /data/quiz.json (see CONTRACT.md).
+// Browser data files: /data/search/xx.json, /data/birthday.json, /data/quiz.json, /data/age-quiz.json (see CONTRACT.md).
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -9,6 +9,29 @@ function series(arr, firstYear) {
   while (b >= a && !arr[b]) b--;
   if (a > b) return [0, []];
   return [firstYear + a, Array.from(arr.subarray(a, b + 1))];
+}
+
+// §13 age quiz pool: names with a page and at least AGE_MIN_ALIVE estimated alive, round-robin across
+// median-age decades so the answers vary. Deterministic, so the page's static examples never repeat in the JSON.
+// -> null when there are no alive estimates (feature off), else { examples: [...], pool: [...] },
+// each entry [name, slug, medianAge, aliveAbout] (aliveAbout rounded to 3 significant figures).
+export const AGE_MIN_ALIVE = 20000, AGE_POOL_MAX = 480;
+export function agePool(model) {
+  const recs = [...model.pageSlugs].map(s => model.names.get(s)).filter(r => r && r.alive && r.alive.n >= AGE_MIN_ALIVE && r.alive.median > 0);
+  if (!recs.length) return null;
+  const round3 = n => { const m = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 2); return Math.round(n / m) * m; };
+  const byDec = new Map();
+  for (const r of recs) {
+    const d = Math.min(8, Math.floor(r.alive.median / 10));
+    if (!byDec.has(d)) byDec.set(d, []);
+    byDec.get(d).push(r);
+  }
+  const lists = [...byDec.keys()].sort((a, b) => a - b).map(d => byDec.get(d).sort((a, b) => b.alive.n - a.alive.n || (a.slug < b.slug ? -1 : 1)));
+  const entry = r => [r.name, r.slug, r.alive.median, round3(r.alive.n)];
+  const examples = lists.filter(l => l.length > 1).map(l => entry(l.shift()));
+  const pool = [];
+  for (let i = 0; pool.length < AGE_POOL_MAX && lists.some(l => i < l.length); i++) for (const l of lists) if (i < l.length && pool.length < AGE_POOL_MAX) pool.push(entry(l[i]));
+  return { examples, pool };
 }
 
 export const SPLIT_BYTES = 150000, SPLIT_TOP = 40;
@@ -80,6 +103,10 @@ export function writeJson(model, outDir) {
   const quiz = [];
   for (let i = 0; quiz.length < 600 && lists.some(l => i < l.length); i++) for (const l of lists) if (i < l.length && quiz.length < 600) quiz.push(l[i]);
   put('quiz.json', quiz);
+
+  // age quiz (§13): only when alive estimates exist
+  const age = agePool(model);
+  if (age) put('age-quiz.json', { ref: model.aliveRef, pool: age.pool });
 
   return { files: written.length, shards: shards.size, written };
 }
