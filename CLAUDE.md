@@ -36,6 +36,10 @@ Static site: Node 22 build with zero npm dependencies (`node:` built-ins only, E
 - **Pages:** `scripts/lib/pages/ages.mjs` writes `/oldest-names/` and `/youngest-names/` (CSS `src/assets/p-ages.css` on top of `p-rising.css`). Per sex, a name's girls and boys are aged separately with that sex's table (`ageStats`), so a name given to both sexes can sit in both lists with its own ages. Only names with at least `AGE_MIN` (10,000) estimated alive for that sex are ranked; top 100 per sex by median age (average age breaks ties), first 25 shown then "Show all". A row links to the name page only when `model.pageSlugs` has it. BreadcrumbList JSON-LD, `lastmod` = `model.dataDate`. `/about/` describes the source and limits. Footer: both pages in Explore, "Guess the age" (`/age-quiz/`) in Play.
 - **Limits said on the pages:** no immigration, emigration or name changes; early years low (many born before 1937 never applied for a card); babies born after the latest data year are not counted; the under-5 rule.
 
+## Icons (owner logo, 2026-12-30)
+
+The owner's pink and blue NS logo (favicons-namesince set). `src/favicon.ico` (16, 32, 48) is copied to `/favicon.ico` by the build; `src/assets/icons/`: `favicon-16|32|48|96.png` (cropped close to the logo from the owner's 512 so NS reads in a browser tab), `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`, `maskable-192.png`, `maskable-512.png` (owner files as given; maskable-192 resized from the 512). The head links `/favicon.ico` plus the 32 and 96 PNGs; `manifest.webmanifest` lists 192, 512 and both maskables. The old orange N `favicon.svg` was removed. Never redraw the logo: only resize or crop the owner's files.
+
 ## Commands
 
 ```

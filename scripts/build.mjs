@@ -112,6 +112,10 @@ async function main() {
     }
   }
 
+  // 5a. favicon.ico at the site root (browsers ask for /favicon.ico)
+  const ico = path.join(root, 'src/favicon.ico');
+  if (fs.existsSync(ico)) fs.copyFileSync(ico, path.join(outDir, 'favicon.ico'));
+
   // 5b. service worker at the site root (scope /), cache name versioned by package version + build time
   const swSrc = path.join(root, 'src/sw.js');
   if (fs.existsSync(swSrc)) {

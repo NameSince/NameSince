@@ -24,7 +24,7 @@ scripts/lib/alive.mjs            §13 life tables: loadLifeTables, survival, add
 scripts/lib/json.mjs             export function writeJson(model, outDir) -> writes /data/search/*.json, /data/birthday.json, /data/quiz.json, /data/age-quiz.json ({ ref, pool: [[name, slug, medianAge, aliveAbout]] }, only with alive estimates)
 scripts/lib/sitemap.mjs          export function writeSitemaps(urls, outDir, siteUrl='https://namesince.com')  urls=[{loc, lastmod}]
 scripts/indexnow.mjs             post-deploy ping
-src/assets/*                     copied verbatim to dist/assets/ (style.css, app.js, search.js, birthday.js, quiz.js, favicon.svg, optional hero.webp)
+src/assets/*                     copied verbatim to dist/assets/ (style.css, app.js, search.js, birthday.js, quiz.js, icons/ (favicons, app icons), manifest.webmanifest, optional hero.webp)
 ```
 
 A page module returns `[{ path: 'name/olivia/index.html', html: '<!DOCTYPE html>...', url: '/name/olivia/', lastmod: 'YYYY-MM-DD', sitemap: true }]`.
